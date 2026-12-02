@@ -1,0 +1,29 @@
+
+{
+  "id": "./",
+  "name": "سامانه هوشمند ارتباط و مدیریت مدرسه فرزانگان ۲",
+  "short_name": "F2 Connect",
+  "description": "سامانه هوشمند ارتباط و مدیریت مدرسه فرزانگان ۲؛ شامل ارتباط اولیا و مدرسه، حضور و غیاب، تکالیف، پیشرفت تحصیلی، نوبت‌دهی، اردوها و کارسوق‌ها.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F7FB",
+  "theme_color": "#17365D",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

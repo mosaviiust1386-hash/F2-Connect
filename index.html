@@ -1,0 +1,3237 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F2 Connect | سامانه هوشمند ارتباط و مدیریت مدرسه فرزانگان ۲</title>
+
+<link rel="manifest" href="./manifest.json">
+
+<meta name="theme-color" content="#17365D">
+<meta name="application-name" content="F2 Connect">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="F2 Connect">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+<script>
+// جلوگیری از چشمک‌زدن تم هنگام بارگذاری اولیه صفحه
+(function() {
+  try {
+    var savedTheme = localStorage.getItem('f2_theme_v1');
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+</script>
+<style>
+/* ==========================================================================
+   ۱. متغیرهای طراحی، پالت رنگی و تنظیمات پایه (Design Tokens)
+   ========================================================================== */
+:root {
+  --primary: #17365D;
+  --primary-light: #234b7d;
+  --secondary: #2878B5;
+  --accent: #21A6A1;
+  --warning: #E7A23B;
+  --success: #239B72;
+  --danger: #D64545;
+
+  /* رنگ‌های اختصاصی چهار قابلیت اصلی */
+  --feat-apt-bg: #E9EFFF;
+  --feat-apt-fg: #315DB5;
+  --feat-att-bg: #E4F5ED;
+  --feat-att-fg: #21845D;
+  --feat-hw-bg: #FFF3C9;
+  --feat-hw-bg2: #FFE3B3;
+  --feat-hw-fg: #B87913;
+  --feat-prog-bg: #FCE4EF;
+  --feat-prog-fg: #C34D83;
+
+  /* رنگ‌های بخش‌های تکمیلی */
+  --sub-camp-bg: #E0F2FE;
+  --sub-camp-fg: #0369A1;
+  --sub-kar-bg: #F3E8FF;
+  --sub-kar-fg: #7E22CE;
+  --sub-sched-bg: #CCFBF1;
+  --sub-sched-fg: #0F766E;
+  --sub-news-bg: #FFEDD5;
+  --sub-news-fg: #C2410C;
+  --sub-chat-bg: #DBEAFE;
+  --sub-chat-fg: #1E3A8A;
+
+  /* سطوح و متون در حالت روشن */
+  --bg-body: #F5F7FB;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #EEF2F8;
+  --text-main: #1E293B;
+  --text-muted: #64748B;
+  --border-color: #E2E8F0;
+  --shadow-sm: 0 2px 8px rgba(23, 54, 93, 0.05);
+  --shadow-md: 0 8px 24px rgba(23, 54, 93, 0.09);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --sidebar-width: 260px;
+  --header-height: 64px;
+  --bottom-nav-height: 68px;
+  --transition: 0.2s ease;
+}
+
+[data-theme="dark"] {
+  --primary: #3B82F6;
+  --primary-light: #60A5FA;
+  --secondary: #38BDF8;
+  --accent: #2DD4BF;
+  --warning: #FBBF24;
+  --success: #34D399;
+  --danger: #F87171;
+
+  --feat-apt-bg: rgba(49, 93, 181, 0.22);
+  --feat-apt-fg: #93C5FD;
+  --feat-att-bg: rgba(33, 132, 93, 0.22);
+  --feat-att-fg: #6EE7B7;
+  --feat-hw-bg: rgba(184, 121, 19, 0.24);
+  --feat-hw-bg2: rgba(231, 162, 59, 0.28);
+  --feat-hw-fg: #FCD34D;
+  --feat-prog-bg: rgba(195, 77, 131, 0.22);
+  --feat-prog-fg: #F9A8D4;
+
+  --sub-camp-bg: rgba(3, 105, 161, 0.22);
+  --sub-camp-fg: #7DD3FC;
+  --sub-kar-bg: rgba(126, 34, 206, 0.22);
+  --sub-kar-fg: #D8B4FE;
+  --sub-sched-bg: rgba(15, 118, 110, 0.22);
+  --sub-sched-fg: #5EEAD4;
+  --sub-news-bg: rgba(194, 65, 12, 0.22);
+  --sub-news-fg: #FDBA74;
+  --sub-chat-bg: rgba(30, 58, 138, 0.25);
+  --sub-chat-fg: #93C5FD;
+
+  --bg-body: #111827;
+  --bg-surface: #1F2937;
+  --bg-surface-alt: #283446;
+  --text-main: #F1F5F9;
+  --text-muted: #94A3B8;
+  --border-color: #334155;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* فوکوس قابل مشاهده برای دسترس‌پذیری صفحه‌کلید */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  transition: transform var(--transition), background-color var(--transition), opacity var(--transition);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================================================
+   ۲. چیدمان کلی برنامه (App Shell: Sidebar, Header, Main, BottomNav)
+   ========================================================================== */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* نوار کناری دسکتاپ */
+.sidebar {
+  display: none;
+  width: var(--sidebar-width);
+  background-color: var(--bg-surface);
+  border-left: 1px solid var(--border-color);
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+
+@media (min-width: 992px) {
+  .sidebar {
+    display: flex;
+  }
+  .main-wrapper {
+    margin-right: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+  }
+  .bottom-nav {
+    display: none !important;
+  }
+}
+
+.main-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding-bottom: calc(var(--bottom-nav-height) + 16px);
+}
+
+@media (min-width: 992px) {
+  .main-wrapper {
+    padding-bottom: 24px;
+  }
+}
+
+/* هدر بالایی */
+.top-header {
+  height: var(--header-height);
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  gap: 10px;
+}
+
+.brand-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-title {
+  font-weight: bold;
+  font-size: 16px;
+  color: var(--primary);
+  line-height: 1.2;
+}
+
+[data-theme="dark"] .brand-title {
+  color: var(--secondary);
+}
+
+.brand-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--bg-surface-alt);
+  color: var(--text-main);
+  position: relative;
+}
+
+.icon-btn:hover {
+  background-color: var(--border-color);
+}
+
+.badge-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  background-color: var(--danger);
+  border-radius: 50%;
+  border: 2px solid var(--bg-surface);
+}
+
+/* نوار وضعیت پیش‌نمایش و نقش کاربر */
+.demo-status-bar {
+  background: linear-gradient(90deg, #17365D, #2878B5);
+  color: #FFFFFF;
+  padding: 8px 14px;
+  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.demo-tag {
+  background-color: rgba(255, 255, 255, 0.2);
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: bold;
+  font-size: 11px;
+}
+
+.role-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.role-switcher select {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-size: 12px;
+  min-height: 32px;
+}
+
+.role-switcher select option {
+  color: #1E293B;
+  background-color: #FFFFFF;
+}
+
+/* منوی ناوبری کناری و پایینی */
+.nav-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.nav-item-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-main);
+  text-align: right;
+  font-size: 13px;
+}
+
+.nav-item-btn:hover {
+  background-color: var(--bg-surface-alt);
+}
+
+.nav-item-btn.active {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  font-weight: bold;
+}
+
+[data-theme="dark"] .nav-item-btn.active {
+  background-color: var(--secondary);
+  color: #0F172A;
+}
+
+/* ناوبری پایین موبایل (Bottom Navigation) */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  height: var(--bottom-nav-height);
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  z-index: 40;
+  padding: 4px;
+}
+
+.bottom-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+}
+
+.bottom-nav-btn.active {
+  color: var(--primary);
+  font-weight: bold;
+  background-color: var(--bg-surface-alt);
+}
+
+[data-theme="dark"] .bottom-nav-btn.active {
+  color: var(--secondary);
+}
+
+/* ==========================================================================
+   ۳. محتوای اصلی، کارت‌ها، شبکه‌بندی واکنش‌گرا و کامپوننت‌ها
+   ========================================================================== */
+.content-area {
+  padding: 16px;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.page-title {
+  font-size: 19px;
+  font-weight: bold;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-theme="dark"] .page-title {
+  color: var(--text-main);
+}
+
+.card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: bold;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* گرید واکنش‌گرا برای عرض‌های 320 تا دسکتاپ */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 360px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* کارت‌های چهار قابلیت اصلی داشبورد */
+.feature-card {
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: right;
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-sm);
+  min-height: 126px;
+}
+
+.feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.feat-apt {
+  background-color: var(--feat-apt-bg);
+  color: var(--feat-apt-fg);
+}
+
+.feat-att {
+  background-color: var(--feat-att-bg);
+  color: var(--feat-att-fg);
+}
+
+.feat-hw {
+  background: linear-gradient(135deg, var(--feat-hw-bg), var(--feat-hw-bg2));
+  color: var(--feat-hw-fg);
+}
+
+.feat-prog {
+  background-color: var(--feat-prog-bg);
+  color: var(--feat-prog-fg);
+}
+
+.feature-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-theme="dark"] .feature-icon-wrap {
+  background-color: rgba(17, 24, 39, 0.55);
+}
+
+/* کارت‌های دسترسی سریع بخش‌های تکمیلی */
+.sub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .sub-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sub-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.sub-tile {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.sub-tile:hover {
+  border-color: var(--secondary);
+}
+
+.sub-tile-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* دکمه‌ها و نشانگرهای وضعیت */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-weight: bold;
+  font-size: 13px;
+  min-height: 40px;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #FFFFFF;
+}
+
+.btn-secondary {
+  background-color: var(--secondary);
+  color: #FFFFFF;
+}
+
+.btn-accent {
+  background-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.btn-success {
+  background-color: var(--success);
+  color: #FFFFFF;
+}
+
+.btn-danger {
+  background-color: var(--danger);
+  color: #FFFFFF;
+}
+
+.btn-outline {
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+.btn-outline:hover {
+  background-color: var(--bg-surface-alt);
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  min-height: 34px;
+  font-size: 12px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.pill-success { background-color: #DCFCE7; color: #166534; }
+.pill-warning { background-color: #FEF3C7; color: #92400E; }
+.pill-danger  { background-color: #FEE2E2; color: #991B1B; }
+.pill-info    { background-color: #DBEAFE; color: #1E40AF; }
+.pill-neutral { background-color: var(--bg-surface-alt); color: var(--text-muted); }
+
+[data-theme="dark"] .pill-success { background-color: rgba(34, 197, 94, 0.2); color: #86EFAC; }
+[data-theme="dark"] .pill-warning { background-color: rgba(245, 158, 11, 0.2); color: #FCD34D; }
+[data-theme="dark"] .pill-danger  { background-color: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
+[data-theme="dark"] .pill-info    { background-color: rgba(59, 130, 246, 0.2); color: #93C5FD; }
+
+/* فرم‌ها و فیلترها */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.form-label {
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--text-main);
+}
+
+.form-control {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+}
+
+.form-control:focus {
+  border-color: var(--secondary);
+}
+
+.form-error {
+  font-size: 11px;
+  color: var(--danger);
+}
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+@media (min-width: 640px) {
+  .filter-bar {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* جداول واکنش‌گرا بدون اسکرول افقی صفحه */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 10px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--border-color);
+}
+
+th {
+  background-color: var(--bg-surface-alt);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* بنر اطلاع‌رسانی حالت آفلاین / سرور */
+.server-notice {
+  background-color: var(--bg-surface-alt);
+  border-right: 4px solid var(--warning);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--text-main);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* مودال و پیام اعلان (Toast) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.65);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-box {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.toast-container {
+  position: fixed;
+  bottom: 80px;
+  left: 16px;
+  right: 16px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .toast-container {
+    right: auto;
+    width: 360px;
+    bottom: 24px;
+  }
+}
+
+.toast {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: 13px;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.toast.success { background-color: var(--success); }
+.toast.warning { background-color: #B45309; }
+.toast.danger  { background-color: var(--danger); }
+
+/* نمودار میله‌ای پیشرفت تحصیلی */
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 160px;
+  padding: 16px 8px 4px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.chart-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.chart-bar-fill {
+  width: 100%;
+  max-width: 42px;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, var(--secondary), var(--accent));
+  transition: height 0.4s ease;
+}
+
+/* استایل چاپ حرفه‌ای */
+@media print {
+  .sidebar, .top-header, .demo-status-bar, .bottom-nav, .no-print {
+    display: none !important;
+  }
+  .main-wrapper {
+    margin: 0 !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #CCCCCC !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- نوار کناری دسکتاپ -->
+  <aside class="sidebar" aria-label="منوی اصلی دسکتاپ">
+    <div class="brand-box" style="padding: 4px 6px 12px; border-bottom: 1px solid var(--border-color);">
+      <!-- آیکون اختصاصی F2 Connect (ساختمان مدرسه + گره‌های ارتباطی + کتاب باز) -->
+      <svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <rect width="48" height="48" rx="12" fill="#E9EFFF"/>
+        <path d="M24 8L10 16V36H38V16L24 8Z" stroke="#17365D" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M17 29C19.5 27.5 22 28 24 29.5C26 28 28.5 27.5 31 29V35C28.5 33.5 26 34 24 35.5C22 34 19.5 33.5 17 35V29Z" fill="#21A6A1"/>
+        <circle cx="24" cy="17" r="2.5" fill="#2878B5"/>
+        <circle cx="17" cy="21" r="2" fill="#21A6A1"/>
+        <circle cx="31" cy="21" r="2" fill="#21A6A1"/>
+        <path d="M18.8 20L22.2 18M29.2 20L25.8 18" stroke="#2878B5" stroke-width="1.8"/>
+      </svg>
+      <div>
+        <div class="brand-title">F2 Connect</div>
+        <div class="brand-subtitle">دبیرستان فرزانگان ۲</div>
+      </div>
+    </div>
+    <ul class="nav-list" id="desktopNavList"></ul>
+  </aside>
+
+  <div class="main-wrapper">
+    <!-- نوار وضعیت پیش‌نمایش و تغییر سریع نقش برای تست -->
+    <div class="demo-status-bar no-print" role="region" aria-label="نوار کنترل نسخه پیش‌نمایش">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="demo-tag">پیش‌نمایش تعاملی | اطلاعات آزمایشی</span>
+        <span id="offlineIndicator" style="font-size:11px;">وضعیت شبکه: آنلاین (ذخیره‌سازی محلی فعال)</span>
+      </div>
+      <div class="role-switcher">
+        <label for="quickRoleSelect" style="font-size:11px;">تغییر نقش آزمایشی:</label>
+        <select id="quickRoleSelect" aria-label="انتخاب نقش کاربری برای پیش‌نمایش">
+          <option value="parent">والدین (مادر سارا رضایی)</option>
+          <option value="student">دانش‌آموز (سارا رضایی - نهم الف)</option>
+          <option value="teacher">معلم (دبیر ریاضی - خانم محمدی)</option>
+          <option value="deputy">معاون آموزشی / انضباطی</option>
+          <option value="admin">مدیر مدرسه فرزانگان ۲</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- هدر بالایی -->
+    <header class="top-header">
+      <div class="brand-box">
+        <svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect width="48" height="48" rx="12" fill="#E9EFFF"/>
+          <path d="M24 8L10 16V36H38V16L24 8Z" stroke="#17365D" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M17 29C19.5 27.5 22 28 24 29.5C26 28 28.5 27.5 31 29V35C28.5 33.5 26 34 24 35.5C22 34 19.5 33.5 17 35V29Z" fill="#21A6A1"/>
+          <circle cx="24" cy="17" r="2.5" fill="#2878B5"/>
+        </svg>
+        <div>
+          <div class="brand-title">F2 Connect</div>
+          <div class="brand-subtitle" id="headerUserRoleText">فرزانگان ۲ • سامانه ارتباط و مدیریت</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="btnQuickSearch" aria-label="جست‌وجوی سریع در سامانه" title="جست‌وجو">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <button class="icon-btn" id="btnNotifications" aria-label="مشاهده اعلان‌ها" title="اعلان‌ها">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge-dot" id="notifDot"></span>
+        </button>
+        <button class="icon-btn" id="btnThemeToggle" aria-label="تغییر حالت روشن و تاریک" title="تغییر تم">
+          <svg id="themeIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnOnboardingOpen" aria-label="راهنمای ثبت‌نام و ورود اولیه" title="ثبت‌نام / راهنمای ورود">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- محتوای پویا صفحات -->
+    <main class="content-area" id="appMainContent" tabindex="-1"></main>
+  </div>
+
+  <!-- ناوبری پایین موبایل -->
+  <nav class="bottom-nav no-print" aria-label="ناوبری سریع موبایل">
+    <button class="bottom-nav-btn active" data-page="dashboard">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>خانه</span>
+    </button>
+    <button class="bottom-nav-btn" data-page="features_menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>امکانات</span>
+    </button>
+    <button class="bottom-nav-btn" data-page="messages">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>پیام‌ها</span>
+    </button>
+    <button class="bottom-nav-btn" data-page="profile">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>پروفایل</span>
+    </button>
+  </nav>
+</div>
+
+<!-- مودال عمومی برنامه -->
+<div class="modal-backdrop" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
+      <h2 id="modalTitle" style="font-size:16px; font-weight:bold; color:var(--primary);">عنوان</h2>
+      <button class="icon-btn" id="btnCloseModal" aria-label="بستن پنجره">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- کانتینر پیام‌های زنده (Toast) -->
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   ۴. معماری داده، IndexedDB، LocalStorage و ابزارهای تاریخ شمسی و فارسی
+   ========================================================================== */
+(function() {
+  'use strict';
+
+  const DB_NAME = 'f2_connect_db_v1';
+  const DB_VERSION = 1;
+  const STORE_NAME = 'school_state_store';
+  const LS_USER_KEY = 'f2_user_profile_v1';
+  const LS_THEME_KEY = 'f2_theme_v1';
+
+  // تبدیل اعداد انگلیسی به فارسی و نرمال‌سازی حروف فارسی برای جست‌وجو
+  function toFaDigits(str) {
+    if (str === null || str === undefined) return '';
+    const fa = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    return String(str).replace(/\d/g, d => fa[Number(d)]);
+  }
+
+  function normalizeFa(text) {
+    return String(text || '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .replace(/ي/g, 'ی')
+      .replace(/ك/g, 'ک')
+      .toLowerCase();
+  }
+
+  // دریافت تاریخ شمسی امروز به صورت استاندارد
+  function getTodayJalali() {
+    try {
+      const fmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      });
+      return fmt.format(new Date());
+    } catch (e) {
+      return '۱۴۰۵/۰۹/۱۱';
+    }
+  }
+
+  // داده‌های اولیه آزمایشی (با برچسب شفاف نمونه آزمایشی)
+  function getDefaultSeedData() {
+    return {
+      isDemoData: true,
+      schoolInfo: {
+        name: 'دبیرستان استعدادهای درخشان فرزانگان ۲',
+        code: 'F2-1405',
+        academicYear: '۱۴۰۵-۱۴۰۶',
+        grades: ['هفتم', 'هشتم', 'نهم'],
+        classes: ['هفتم الف', 'هفتم ب', 'هشتم الف', 'نهم الف', 'نهم ب']
+      },
+      students: [
+        { id: 'ST-101', name: 'سارا رضایی', grade: 'نهم', className: 'نهم الف', parentName: 'مریم کریمی', totalSessions: 48, presentSessions: 46 },
+        { id: 'ST-102', name: 'زهرا حسینی', grade: 'نهم', className: 'نهم الف', parentName: 'فاطمه نوری', totalSessions: 48, presentSessions: 47 },
+        { id: 'ST-103', name: 'نازنین احمدی', grade: 'هشتم', className: 'هشتم الف', parentName: 'زهرا مرادی', totalSessions: 48, presentSessions: 43 },
+        { id: 'ST-104', name: 'مهسا کاظمی', grade: 'هفتم', className: 'هفتم ب', parentName: 'سمیه صادقی', totalSessions: 48, presentSessions: 48 }
+      ],
+      staff: [
+        { id: 'TF-01', name: 'خانم دکتر راد', role: 'مدیر مدرسه', subject: 'مدیریت', freeSlots: ['۱۴۰۵/۰۹/۱۴ - ۱۰:۰۰ تا ۱۰:۳۰', '۱۴۰۵/۰۹/۱۶ - ۱۱:۰۰ تا ۱۱:۳۰'] },
+        { id: 'TF-02', name: 'خانم شریفی', role: 'معاون آموزشی', subject: 'برنامه‌ریزی آموزشی', freeSlots: ['۱۴۰۵/۰۹/۱۳ - ۰۹:۳۰ تا ۱۰:۰۰', '۱۴۰۵/۰۹/۱۵ - ۱۰:۳۰ تا ۱۱:۰۰'] },
+        { id: 'TF-03', name: 'خانم محمدی', role: 'دبیر ریاضی', subject: 'ریاضی نهم', freeSlots: ['۱۴۰۵/۰۹/۱۳ - ۱۱:۳۰ تا ۱۲:۰۰', '۱۴۰۵/۰۹/۱۷ - ۰۹:۰۰ تا ۰۹:۳۰'] },
+        { id: 'TF-04', name: 'خانم علوی', role: 'دبیر علوم تجربی', subject: 'علوم تجربی', freeSlots: ['۱۴۰۵/۰۹/۱۴ - ۰۸:۳۰ تا ۰۹:۰۰'] }
+      ],
+      appointments: [
+        {
+          id: 'APT-1',
+          requester: 'مریم کریمی (والد سارا رضایی)',
+          targetId: 'TF-03',
+          targetName: 'خانم محمدی (دبیر ریاضی)',
+          dateSlot: '۱۴۰۵/۰۹/۱۵ - ۱۰:۰۰ تا ۱۰:۳۰',
+          topic: 'بررسی روند پیشرفت در المپیاد ریاضی',
+          desc: 'درخواست راهنمایی درباره منابع تکمیلی فصل هندسه.',
+          status: 'تأییدشده',
+          messages: [{ sender: 'خانم محمدی', text: 'با کمال میل، منتظر حضور شما در دفتر دبیران هستم.' }]
+        },
+        {
+          id: 'APT-2',
+          requester: 'مریم کریمی (والد سارا رضایی)',
+          targetId: 'TF-02',
+          targetName: 'خانم شریفی (معاون آموزشی)',
+          dateSlot: '۱۴۰۵/۰۹/۱۸ - ۰۹:۰۰ تا ۰۹:۳۰',
+          topic: 'مشاوره برنامه‌ریزی امتحانات نوبت اول',
+          desc: 'بررسی برنامه مطالعاتی پایه نهم.',
+          status: 'در انتظار تأیید',
+          messages: []
+        }
+      ],
+      attendance: [
+        {
+          id: 'ATT-1',
+          studentId: 'ST-101',
+          studentName: 'سارا رضایی',
+          className: 'نهم الف',
+          date: '۱۴۰۵/۰۹/۰۸',
+          type: 'غیبت روزانه',
+          reason: 'مراجعه به دندانپزشکی با گواهی پزشکی',
+          justified: 'تأییدشده (موجه)',
+          evidenceName: 'گواهی_پزشکی.jpg'
+        },
+        {
+          id: 'ATT-2',
+          studentId: 'ST-103',
+          studentName: 'نازنین احمدی',
+          className: 'هشتم الف',
+          date: '۱۴۰۵/۰۹/۱۰',
+          type: 'تأخیر ورود (۲۰ دقیقه)',
+          reason: 'در انتظار ثبت علت توسط والدین',
+          justified: 'در انتظار بررسی',
+          evidenceName: ''
+        }
+      ],
+      homeworks: [
+        {
+          id: 'HW-1',
+          title: 'حل تمرین‌های سری سوم معادلات درجه دوم',
+          subject: 'ریاضی',
+          className: 'نهم الف',
+          teacher: 'خانم محمدی',
+          dueDate: '۱۴۰۵/۰۹/۱۴',
+          description: 'تمرین‌های صفحه ۴۲ تا ۴۵ کتاب کار با راه‌حل تشریحی بارگذاری شود.',
+          submissions: [
+            { studentId: 'ST-101', studentName: 'سارا رضایی', status: 'تحویل‌شده', score: 19.5, feedback: 'بسیار دقیق و منظم نوشته شده است.', fileName: 'tamrin_riazi_sara.pdf' },
+            { studentId: 'ST-102', studentName: 'زهرا حسینی', status: 'تحویل‌شده', score: null, feedback: '', fileName: 'zahra_hw3.pdf' }
+          ]
+        },
+        {
+          id: 'HW-2',
+          title: 'گزارش آزمایشگاه زیست‌شناسی (بررسی بافت گیاهی)',
+          subject: 'علوم تجربی',
+          className: 'نهم الف',
+          teacher: 'خانم علوی',
+          dueDate: '۱۴۰۵/۰۹/۱۶',
+          description: 'رسم مشاهدات زیر میکروسکوپ و پاسخ به پرسش‌های پایان آزمایش.',
+          submissions: []
+        }
+      ],
+      grades: [
+        { id: 'GR-1', studentId: 'ST-101', subject: 'ریاضی', coefficient: 4, score: 19.25, prevScore: 18.5, period: 'آبان ۱۴۰۵', teacherNote: 'تسلط عالی بر مباحث جبر' },
+        { id: 'GR-2', studentId: 'ST-101', subject: 'علوم تجربی', coefficient: 3, score: 19.75, prevScore: 19.5, period: 'آبان ۱۴۰۵', teacherNote: 'مشارکت فعال در آزمایشگاه' },
+        { id: 'GR-3', studentId: 'ST-101', subject: 'ادبیات فارسی', coefficient: 3, score: 18.0, prevScore: 19.25, period: 'آبان ۱۴۰۵', teacherNote: 'نیاز به تمرین بیشتر در آرایه‌های ادبی' },
+        { id: 'GR-4', studentId: 'ST-101', subject: 'زبان انگلیسی', coefficient: 2, score: 20.0, prevScore: 19.5, period: 'آبان ۱۴۰۵', teacherNote: 'بسیار درخشان' }
+      ],
+      camps: [
+        {
+          id: 'CMP-1',
+          title: 'اردوی علمی-تفریحی رصدخانه و پارک فناوری',
+          date: '۱۴۰۵/۰۹/۲۲',
+          destination: 'رصدخانه ملی و مرکز نجوم',
+          deadline: '۱۴۰۵/۰۹/۱۷',
+          cost: '۳۵۰,۰۰۰ تومان',
+          capacity: 35,
+          registered: [
+            { studentId: 'ST-102', studentName: 'زهرا حسینی', parentConsent: true, status: 'تأییدشده' }
+          ],
+          description: 'بازدید از تلسکوپ‌های رصدی، کارگاه شناخت منظومه شمسی و ناهار در مجموعه.'
+        }
+      ],
+      karsooq: [
+        {
+          id: 'KAR-1',
+          title: 'کارسوق هوش مصنوعی و تفکر الگوریتمی',
+          mentor: 'مهندس کاظمی (پژوهش‌سرای فرزانگان)',
+          allowedGrades: ['هشتم', 'نهم'],
+          deadline: '۱۴۰۵/۰۹/۲۰',
+          capacity: 24,
+          registered: [
+            { studentId: 'ST-101', studentName: 'سارا رضایی', status: 'تأییدشده' }
+          ],
+          description: 'آشنایی عملی با منطق برنامه‌نویسی، حل مسئله و ساخت مدل‌های پایه یادگیری ماشین.'
+        },
+        {
+          id: 'KAR-2',
+          title: 'کارسوق زیست‌فناوری و سلول‌های بنیادی',
+          mentor: 'خانم علوی',
+          allowedGrades: ['هفتم', 'هشتم', 'نهم'],
+          deadline: '۱۴۰۵/۰۹/۲۵',
+          capacity: 20,
+          registered: [],
+          description: 'آزمایش‌های کاربردی ژنتیک مقدماتی و کشت بافت در آزمایشگاه مدرسه.'
+        }
+      ],
+      schedule: {
+        'نهم الف': [
+          { day: 'شنبه', slots: ['ریاضی (خانم محمدی)', 'علوم تجربی (خانم علوی)', 'ادبیات فارسی', 'زبان انگلیسی'] },
+          { day: 'یکشنبه', slots: ['عربی', 'مطالعات اجتماعی', 'ریاضی (خانم محمدی)', 'تفکر و پژوهش'] },
+          { day: 'دوشنبه', slots: ['علوم تجربی (خانم علوی)', 'آمادگی دفاعی', 'نگارش', 'تربیت بدنی'] },
+          { day: 'سه‌شنبه', slots: ['ریاضی تکمیلی', 'پیام‌های آسمان', 'کاروفناوری', 'هنر'] },
+          { day: 'چهارشنبه', slots: ['علوم تکمیلی', 'ادبیات فارسی', 'زبان انگلیسی', 'مشاوره تحصیلی'] }
+        ],
+        'هشتم الف': [
+          { day: 'شنبه', slots: ['علوم تجربی', 'ریاضی', 'زبان انگلیسی', 'ادبیات فارسی'] },
+          { day: 'یکشنبه', slots: ['مطالعات اجتماعی', 'عربی', 'کاروفناوری', 'هنر'] },
+          { day: 'دوشنبه', slots: ['ریاضی', 'پیام‌های آسمان', 'تربیت بدنی', 'نگارش'] },
+          { day: 'سه‌شنبه', slots: ['علوم تجربی', 'تفکر و سبک زندگی', 'ادبیات فارسی', 'زبان'] },
+          { day: 'چهارشنبه', slots: ['ریاضی', 'فرهنگ و هنر', 'علوم آزمایشگاهی', 'مشاوره'] }
+        ],
+        'هفتم ب': [
+          { day: 'شنبه', slots: ['ادبیات فارسی', 'ریاضی', 'علوم تجربی', 'پیام‌های آسمان'] },
+          { day: 'یکشنبه', slots: ['زبان انگلیسی', 'مطالعات اجتماعی', 'کاروفناوری', 'هنر'] },
+          { day: 'دوشنبه', slots: ['ریاضی', 'عربی', 'تربیت بدنی', 'نگارش'] },
+          { day: 'سه‌شنبه', slots: ['علوم تجربی', 'تفکر و سبک زندگی', 'ادبیات فارسی', 'قرآن'] },
+          { day: 'چهارشنبه', slots: ['ریاضی', 'زبان انگلیسی', 'علوم آزمایشگاهی', 'مشاوره'] }
+        ]
+      },
+      announcements: [
+        {
+          id: 'ANN-1',
+          title: 'برنامه جلسات هم‌اندیشی اولیا و دبیران پیش از امتحانات نوبت اول',
+          category: 'عمومی',
+          targetClass: 'همه پایه‌ها',
+          date: '۱۴۰۵/۰۹/۱۰',
+          expiry: '۱۴۰۵/۰۹/۲۵',
+          important: true,
+          body: 'اولیای گرامی می‌توانند از طریق بخش «نوبت‌دهی و ملاقات‌ها» بازه زمانی موردنظر خود را با دبیران محترم دروس تخصصی رزرو نمایند.'
+        },
+        {
+          id: 'ANN-2',
+          title: 'اطلاعیه برگزاری آزمون شبیه‌ساز المپیادهای علمی پایه نهم',
+          category: 'اختصاصی پایه',
+          targetClass: 'نهم الف',
+          date: '۱۴۰۵/۰۹/۱۱',
+          expiry: '۱۴۰۵/۰۹/۲۰',
+          important: false,
+          body: 'آزمون مرحله اول روز پنج‌شنبه رأس ساعت ۸:۳۰ در سالن اجتماعات دبیرستان فرزانگان ۲ برگزار می‌گردد.'
+        }
+      ],
+      messages: [
+        {
+          id: 'MSG-1',
+          contactRole: 'معاون آموزشی (خانم شریفی)',
+          thread: [
+            { sender: 'شما', text: 'سلام و وقت بخیر، کارنامه مستمر آبان‌ماه در سامانه بارگذاری شده است؟', time: '۱۰:۱۵', read: true },
+            { sender: 'خانم شریفی', text: 'سلام، بله هم‌اکنون در بخش پیشرفت تحصیلی قابل مشاهده است.', time: '۱۰:۲۲', read: true }
+          ]
+        },
+        {
+          id: 'MSG-2',
+          contactRole: 'دبیر ریاضی (خانم محمدی)',
+          thread: [
+            { sender: 'خانم محمدی', text: 'با سلام، تمرین سری سوم ریاضی تا روز چهارشنبه مهلت بارگذاری دارد.', time: 'دیروز', read: true }
+          ]
+        }
+      ],
+      notifications: [
+        { id: 'N-1', text: 'ملاقات شما با خانم محمدی (دبیر ریاضی) تأیید شد.', time: '۲ ساعت پیش', unread: true },
+        { id: 'N-2', text: 'تکلیف جدید ریاضی برای کلاس نهم الف ثبت شد.', time: 'دیروز', unread: true },
+        { id: 'N-3', text: 'ثبت‌نام اردوی رصدخانه تا ۱۷ آذر فعال است.', time: '۲ روز پیش', unread: false }
+      ],
+      auditLogs: [
+        { time: '۱۴۰۵/۰۹/۱۱ - ۰۹:۰۰', action: 'بارگذاری داده‌های اولیه آزمایشی در پیش‌نمایش' }
+      ]
+    };
+  }
+
+  // مدیریت IndexedDB با fallback ایمن به LocalStorage در صورت محدودیت مرورگر
+  const StorageManager = {
+    db: null,
+    async init() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          resolve(false);
+          return;
+        }
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = (e) => {
+            this.db = e.target.result;
+            resolve(true);
+          };
+          req.onerror = () => resolve(false);
+        } catch (err) {
+          resolve(false);
+        }
+      });
+    },
+    async loadState() {
+      if (this.db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = this.db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.get('app_state');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+      try {
+        const raw = localStorage.getItem('f2_fallback_state_v1');
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    },
+    async saveState(stateObj) {
+      if (this.db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = this.db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.put(stateObj, 'app_state');
+            req.onsuccess = () => resolve(true);
+            req.onerror = () => resolve(false);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+      try {
+        localStorage.setItem('f2_fallback_state_v1', JSON.stringify(stateObj));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+  };
+
+  // وضعیت مرکزی اپلیکیشن
+  let appState = null;
+  let currentRole = 'parent'; // parent | student | teacher | deputy | admin
+  let currentPage = 'dashboard';
+  let userProfile = {
+    fullName: 'مریم کریمی',
+    phone: '09123456789',
+    role: 'parent',
+    schoolCode: 'F2-1405',
+    studentId: 'ST-101',
+    className: 'نهم الف',
+    approved: true
+  };
+
+  const ROLE_LABELS = {
+    parent: 'والدین (مریم کریمی - ولی سارا رضایی)',
+    student: 'دانش‌آموز (سارا رضایی - نهم الف)',
+    teacher: 'معلم (خانم محمدی - دبیر ریاضی)',
+    deputy: 'معاون مدرسه (خانم شریفی)',
+    admin: 'مدیر مدرسه (خانم دکتر راد)'
+  };
+
+  // فهرست صفحات و سطح دسترسی هر نقش
+  const PAGES = [
+    { id: 'dashboard', title: 'داشبورد و خانه', roles: ['parent', 'student', 'teacher', 'deputy', 'admin'], icon: 'home' },
+    { id: 'appointments', title: 'نوبت‌دهی و ملاقات‌ها', roles: ['parent', 'student', 'teacher', 'deputy', 'admin'], icon: 'calendar' },
+    { id: 'attendance', title: 'حضور و غیاب', roles: ['parent', 'student', 'teacher', 'deputy', 'admin'], icon: 'check' },
+    { id: 'homework', title: 'تکالیف درسی', roles: ['parent', 'student', 'teacher', 'deputy', 'admin'], icon: 'book' },
+    { id: 'progress', title: 'پیشرفت تحصیلی', roles: ['parent', 'student', 'teacher', 'deputy', 'admin'], icon: 'chart' },
+    { id: 'camps', title: 'ثبت‌نام اردو', roles: ['parent', 'student', 'deputy', 'admin'], icon: 'compass' },
+    { id: 'karsooq', title: 'ثبت‌نام کارسوق', roles: ['parent', 'student', 'teacher', 'deputy', 'admin'], icon: 'cpu' },
+    { id: 'schedule', title: 'برنامه کلاس‌ها', roles: ['parent', 'student', 'teacher', 'deputy', 'admin'], icon: 'clock' },
+    { id: 'announcements', title: 'اطلاعیه‌ها', roles: ['parent', 'student', 'teacher', 'deputy', 'admin'], icon: 'bell' },
+    { id: 'messages', title: 'ارتباط با مدرسه', roles: ['parent', 'student', 'teacher', 'deputy', 'admin'], icon: 'chat' },
+    { id: 'my_appointments', title: 'ملاقات‌های من', roles: ['parent', 'student', 'teacher', 'deputy', 'admin'], icon: 'list' },
+    { id: 'management', title: 'مدیریت مدرسه', roles: ['deputy', 'admin'], icon: 'shield' },
+    { id: 'profile', title: 'پروفایل و تنظیمات', roles: ['parent', 'student', 'teacher', 'deputy', 'admin'], icon: 'user' }
+  ];
+
+  function getSvgIcon(name) {
+    const icons = {
+      home: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+      calendar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+      check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+      book: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+      chart: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+      compass: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+      cpu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>',
+      clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      chat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+      list: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
+      shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      user: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+    };
+    return icons[name] || '';
+  }
+
+  // نمایش پیام Toast ایمن
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    const span = document.createElement('span');
+    span.textContent = message;
+    el.appendChild(span);
+    container.appendChild(el);
+    setTimeout(() => {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 3500);
+  }
+
+  // مدیریت مودال
+  function openModal(title, contentBuilder) {
+    const modal = document.getElementById('appModal');
+    document.getElementById('modalTitle').textContent = title;
+    const body = document.getElementById('modalBody');
+    body.innerHTML = '';
+    contentBuilder(body);
+    modal.classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('appModal').classList.remove('open');
+  }
+
+  // پنجره تأیید سفارشی بدون استفاده از confirm() مرورگر
+  function askConfirmation(title, message, onConfirm) {
+    openModal(title, (body) => {
+      const p = document.createElement('p');
+      p.textContent = message;
+      p.style.marginBottom = '16px';
+      body.appendChild(p);
+
+      const row = document.createElement('div');
+      row.style.display = 'flex';
+      row.style.gap = '8px';
+      row.style.justifyContent = 'flex-end';
+
+      const btnCancel = document.createElement('button');
+      btnCancel.className = 'btn btn-outline';
+      btnCancel.textContent = 'انصراف';
+      btnCancel.onclick = closeModal;
+
+      const btnOk = document.createElement('button');
+      btnOk.className = 'btn btn-danger';
+      btnOk.textContent = 'تأیید و اجرا';
+      btnOk.onclick = () => {
+        closeModal();
+        onConfirm();
+      };
+
+      row.appendChild(btnCancel);
+      row.appendChild(btnOk);
+      body.appendChild(row);
+    });
+  }
+
+  // ثبت لاگ تغییرات مهم و ذخیره‌سازی
+  async function persistChanges(logText) {
+    if (logText) {
+      appState.auditLogs.unshift({
+        time: getTodayJalali() + ' - ' + toFaDigits(new Date().toTimeString().slice(0, 5)),
+        action: logText
+      });
+    }
+    await StorageManager.saveState(appState);
+  }
+
+  /* ==========================================================================
+     ۵. محاسبات واقعی مبتنی بر داده‌های ذخیره‌شده
+     ========================================================================== */
+  const Calculations = {
+    attendancePercent(student) {
+      if (!student || !student.totalSessions || student.totalSessions <= 0) {
+        return 'اطلاعات کافی برای محاسبه وجود ندارد';
+      }
+      const pct = (student.presentSessions / student.totalSessions) * 100;
+      return toFaDigits(pct.toFixed(1)) + '٪';
+    },
+    homeworkCompletionPercent(studentId) {
+      const total = appState.homeworks.length;
+      if (total === 0) return 'اطلاعات کافی برای محاسبه وجود ندارد';
+      let done = 0;
+      appState.homeworks.forEach(hw => {
+        if (hw.submissions.some(s => s.studentId === studentId)) done++;
+      });
+      return toFaDigits(((done / total) * 100).toFixed(0)) + '٪';
+    },
+    weightedAverage(studentId) {
+      const list = appState.grades.filter(g => g.studentId === studentId && typeof g.score === 'number');
+      if (list.length === 0) return 'اطلاعات کافی برای محاسبه وجود ندارد';
+      let sumWeighted = 0;
+      let sumCoeff = 0;
+      list.forEach(g => {
+        const c = g.coefficient || 1;
+        sumWeighted += g.score * c;
+        sumCoeff += c;
+      });
+      if (sumCoeff === 0) return 'اطلاعات کافی برای محاسبه وجود ندارد';
+      return toFaDigits((sumWeighted / sumCoeff).toFixed(2)) + ' از ۲۰';
+    },
+    capacityStats(item) {
+      if (!item || !item.capacity || item.capacity <= 0) {
+        return { remainingText: 'اطلاعات کافی برای محاسبه وجود ندارد', percentText: 'اطلاعات کافی برای محاسبه وجود ندارد', remaining: 0 };
+      }
+      const confirmedCount = item.registered.filter(r => r.status === 'تأییدشده').length;
+      const remaining = Math.max(0, item.capacity - confirmedCount);
+      const pct = (confirmedCount / item.capacity) * 100;
+      return {
+        remaining,
+        remainingText: toFaDigits(remaining) + ' نفر از ' + toFaDigits(item.capacity),
+        percentText: toFaDigits(pct.toFixed(0)) + '٪'
+      };
+    }
+  };
+
+  /* ==========================================================================
+     ۶. ناوبری و رندر صفحات
+     ========================================================================== */
+  function renderNavigation() {
+    const desktopList = document.getElementById('desktopNavList');
+    desktopList.innerHTML = '';
+    const allowedPages = PAGES.filter(p => p.roles.includes(currentRole));
+
+    allowedPages.forEach(page => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.className = 'nav-item-btn' + (currentPage === page.id ? ' active' : '');
+      btn.innerHTML = getSvgIcon(page.icon) + '<span>' + page.title + '</span>';
+      btn.onclick = () => navigateTo(page.id);
+      li.appendChild(btn);
+      desktopList.appendChild(li);
+    });
+
+    document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+      const target = btn.getAttribute('data-page');
+      btn.classList.toggle('active', currentPage === target || (target === 'features_menu' && !['dashboard', 'messages', 'profile'].includes(currentPage)));
+    });
+
+    document.getElementById('headerUserRoleText').textContent = ROLE_LABELS[currentRole];
+  }
+
+  function navigateTo(pageId) {
+    const pageMeta = PAGES.find(p => p.id === pageId);
+    if (pageMeta && !pageMeta.roles.includes(currentRole)) {
+      showToast('نقش فعلی شما مجوز دسترسی به این بخش را ندارد.', 'warning');
+      return;
+    }
+    currentPage = pageId;
+    renderNavigation();
+    const container = document.getElementById('appMainContent');
+    container.innerHTML = '';
+
+    switch (pageId) {
+      case 'dashboard': renderDashboard(container); break;
+      case 'features_menu': renderFeaturesMenu(container); break;
+      case 'appointments': renderAppointmentsPage(container); break;
+      case 'attendance': renderAttendancePage(container); break;
+      case 'homework': renderHomeworkPage(container); break;
+      case 'progress': renderProgressPage(container); break;
+      case 'camps': renderCampsPage(container); break;
+      case 'karsooq': renderKarsooqPage(container); break;
+      case 'schedule': renderSchedulePage(container); break;
+      case 'announcements': renderAnnouncementsPage(container); break;
+      case 'messages': renderMessagesPage(container); break;
+      case 'my_appointments': renderMyAppointmentsPage(container); break;
+      case 'management': renderManagementPage(container); break;
+      case 'profile': renderProfilePage(container); break;
+      default: renderDashboard(container);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function createServerNotice(customText) {
+    const div = document.createElement('div');
+    div.className = 'server-notice';
+    div.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+    const span = document.createElement('span');
+    span.textContent = customText || 'حالت پیش‌نمایش محلی: تغییرات در حافظه این دستگاه ذخیره می‌شوند. همگام‌سازی بین کاربران و اعلان‌های آنلاین نیازمند اتصال به سرور مرکزی مدرسه است.';
+    div.appendChild(span);
+    return div;
+  }
+
+  /* ==========================================================================
+     صفحه ۱: داشبورد و خانه (متناسب با نقش کاربر + ۴ کارت رنگی اصلی)
+     ========================================================================== */
+  function renderDashboard(container) {
+    const activeStudent = appState.students[0];
+
+    // کارت خوشامدگویی و تاریخ شمسی
+    const welcomeCard = document.createElement('div');
+    welcomeCard.className = 'card';
+    welcomeCard.style.background = 'linear-gradient(135deg, var(--primary), var(--secondary))';
+    welcomeCard.style.color = '#FFFFFF';
+    welcomeCard.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <div style="font-size:12px; opacity:0.9;">امروز: ${getTodayJalali()} | دبیرستان فرزانگان ۲</div>
+          <h1 style="font-size:18px; margin-top:4px;">خوش آمدید، ${ROLE_LABELS[currentRole].split('(')[0]}</h1>
+          <p style="font-size:12px; opacity:0.9; margin-top:4px;">سامانه یکپارچه ارتباط خانواده، دانش‌آموز و کادر آموزشی</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff;" id="dashBtnApt">+ رزرو ملاقات</button>
+          <button class="btn btn-sm" style="background:#21A6A1; color:#fff;" id="dashBtnChat">ارتباط با مدرسه</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(welcomeCard);
+    welcomeCard.querySelector('#dashBtnApt').onclick = () => navigateTo('appointments');
+    welcomeCard.querySelector('#dashBtnChat').onclick = () => navigateTo('messages');
+
+    // چهار کارت اصلی با رنگ‌بندی اختصاصی مشخصات
+    const mainFeaturesGrid = document.createElement('section');
+    mainFeaturesGrid.className = 'grid-4';
+    mainFeaturesGrid.style.marginBottom = '18px';
+    mainFeaturesGrid.setAttribute('aria-label', 'چهار قابلیت اصلی سامانه');
+
+    const pendingApts = appState.appointments.filter(a => a.status === 'در انتظار تأیید').length;
+    const features = [
+      {
+        id: 'appointments',
+        cls: 'feat-apt',
+        title: 'نوبت‌دهی و ملاقات‌ها',
+        stat: toFaDigits(appState.appointments.length) + ' ملاقات (' + toFaDigits(pendingApts) + ' در انتظار)',
+        icon: getSvgIcon('calendar')
+      },
+      {
+        id: 'attendance',
+        cls: 'feat-att',
+        title: 'حضور و غیاب',
+        stat: currentRole === 'admin' || currentRole === 'deputy'
+          ? toFaDigits(appState.attendance.length) + ' مورد ثبت‌شده اخیر'
+          : 'نرخ حضور: ' + Calculations.attendancePercent(activeStudent),
+        icon: getSvgIcon('check')
+      },
+      {
+        id: 'homework',
+        cls: 'feat-hw',
+        title: 'تکالیف درسی',
+        stat: toFaDigits(appState.homeworks.length) + ' تکلیف فعال (' + Calculations.homeworkCompletionPercent(activeStudent.id) + ' تحویل)',
+        icon: getSvgIcon('book')
+      },
+      {
+        id: 'progress',
+        cls: 'feat-prog',
+        title: 'پیشرفت تحصیلی',
+        stat: 'معدل کل: ' + Calculations.weightedAverage(activeStudent.id),
+        icon: getSvgIcon('chart')
+      }
+    ];
+
+    features.forEach(f => {
+      const btn = document.createElement('button');
+      btn.className = 'feature-card ' + f.cls;
+      btn.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+          <div class="feature-icon-wrap">${f.icon}</div>
+          <span style="font-size:11px; opacity:0.85;">مشاهده بخش ←</span>
+        </div>
+        <div>
+          <div style="font-size:15px; font-weight:bold;">${f.title}</div>
+          <div style="font-size:12px; margin-top:4px; opacity:0.9;">${f.stat}</div>
+        </div>
+      `;
+      btn.onclick = () => navigateTo(f.id);
+      mainFeaturesGrid.appendChild(btn);
+    });
+    container.appendChild(mainFeaturesGrid);
+
+    // کارت‌های دسترسی سریع بخش‌های تکمیلی
+    const subSection = document.createElement('div');
+    subSection.className = 'card';
+    subSection.innerHTML = '<div class="card-title"><span>خدمات تکمیلی و ارتباطی مدرسه</span></div>';
+    const subGrid = document.createElement('div');
+    subGrid.className = 'sub-grid';
+
+    const subTiles = [
+      { id: 'camps', title: 'ثبت‌نام اردو', bg: 'var(--sub-camp-bg)', fg: 'var(--sub-camp-fg)', icon: 'compass' },
+      { id: 'karsooq', title: 'ثبت‌نام کارسوق', bg: 'var(--sub-kar-bg)', fg: 'var(--sub-kar-fg)', icon: 'cpu' },
+      { id: 'schedule', title: 'برنامه کلاس‌ها', bg: 'var(--sub-sched-bg)', fg: 'var(--sub-sched-fg)', icon: 'clock' },
+      { id: 'announcements', title: 'اطلاعیه‌ها', bg: 'var(--sub-news-bg)', fg: 'var(--sub-news-fg)', icon: 'bell' },
+      { id: 'messages', title: 'ارتباط با مدرسه', bg: 'var(--sub-chat-bg)', fg: 'var(--sub-chat-fg)', icon: 'chat' },
+      { id: 'my_appointments', title: 'ملاقات‌های من', bg: 'var(--feat-apt-bg)', fg: 'var(--feat-apt-fg)', icon: 'list' }
+    ];
+
+    subTiles.forEach(t => {
+      if (!PAGES.find(p => p.id === t.id).roles.includes(currentRole)) return;
+      const tile = document.createElement('button');
+      tile.className = 'sub-tile';
+      tile.innerHTML = `
+        <div class="sub-tile-icon" style="background:${t.bg}; color:${t.fg};">${getSvgIcon(t.icon)}</div>
+        <span>${t.title}</span>
+      `;
+      tile.onclick = () => navigateTo(t.id);
+      subGrid.appendChild(tile);
+    });
+    subSection.appendChild(subGrid);
+    container.appendChild(subSection);
+
+    // خلاصه اختصاصی بر اساس نقش کاربر
+    const summaryGrid = document.createElement('div');
+    summaryGrid.className = 'grid-2';
+
+    // ستون اول: تکالیف نزدیک به موعد یا آمار مدیریتی
+    const col1 = document.createElement('div');
+    col1.className = 'card';
+    if (currentRole === 'admin' || currentRole === 'deputy') {
+      col1.innerHTML = `
+        <div class="card-title"><span>شاخص‌های مدیریتی مدرسه (محاسبه واقعی)</span><span class="pill pill-info">فرزانگان ۲</span></div>
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;">
+          <div style="background:var(--bg-surface-alt); padding:12px; border-radius:10px;">
+            <div style="font-size:11px; color:var(--text-muted);">دانش‌آموزان ثبت‌شده</div>
+            <div style="font-size:18px; font-weight:bold;">${toFaDigits(appState.students.length)} نفر</div>
+          </div>
+          <div style="background:var(--bg-surface-alt); padding:12px; border-radius:10px;">
+            <div style="font-size:11px; color:var(--text-muted);">کادر آموزشی و دبیران</div>
+            <div style="font-size:18px; font-weight:bold;">${toFaDigits(appState.staff.length)} نفر</div>
+          </div>
+          <div style="background:var(--bg-surface-alt); padding:12px; border-radius:10px;">
+            <div style="font-size:11px; color:var(--text-muted);">کلاس‌های فعال</div>
+            <div style="font-size:18px; font-weight:bold;">${toFaDigits(appState.schoolInfo.classes.length)} کلاس</div>
+          </div>
+          <div style="background:var(--bg-surface-alt); padding:12px; border-radius:10px;">
+            <div style="font-size:11px; color:var(--text-muted);">ملاقات‌های در انتظار</div>
+            <div style="font-size:18px; font-weight:bold; color:var(--warning);">${toFaDigits(pendingApts)} مورد</div>
+          </div>
+        </div>
+      `;
+    } else {
+      col1.innerHTML = '<div class="card-title"><span>تکالیف نزدیک به موعد تحویل</span><button class="btn btn-sm btn-outline" id="goHwBtn">همه تکالیف</button></div>';
+      col1.querySelector('#goHwBtn').onclick = () => navigateTo('homework');
+      appState.homeworks.forEach(hw => {
+        const done = hw.submissions.some(s => s.studentId === activeStudent.id);
+        const row = document.createElement('div');
+        row.style.cssText = 'padding:10px; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; gap:8px;';
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:bold; font-size:13px;">${hw.title}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${hw.subject} • مهلت: ${hw.dueDate}</div>
+          </div>
+          <span class="pill ${done ? 'pill-success' : 'pill-warning'}">${done ? 'تحویل‌شده' : 'در انتظار تحویل'}</span>
+        `;
+        col1.appendChild(row);
+      });
+    }
+
+    // ستون دوم: اطلاعیه‌های اخیر و برنامه امروز
+    const col2 = document.createElement('div');
+    col2.className = 'card';
+    col2.innerHTML = '<div class="card-title"><span>اطلاعیه‌های اخیر مدرسه</span><button class="btn btn-sm btn-outline" id="goAnnBtn">آرشیو</button></div>';
+    col2.querySelector('#goAnnBtn').onclick = () => navigateTo('announcements');
+    appState.announcements.slice(0, 3).forEach(ann => {
+      const item = document.createElement('div');
+      item.style.cssText = 'padding:10px; border-bottom:1px solid var(--border-color);';
+      item.innerHTML = `
+        <div style="display:flex; justify-content:space-between; gap:6px;">
+          <strong style="font-size:13px;">${ann.title}</strong>
+          ${ann.important ? '<span class="pill pill-danger">مهم</span>' : ''}
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">${ann.category} • تاریخ انتشار: ${ann.date}</div>
+      `;
+      col2.appendChild(item);
+    });
+
+    summaryGrid.appendChild(col1);
+    summaryGrid.appendChild(col2);
+    container.appendChild(summaryGrid);
+  }
+
+  // منوی تمام امکانات برای ناوبری موبایل
+  function renderFeaturesMenu(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = '<h1 class="page-title">فهرست کامل بخش‌های سامانه F2 Connect</h1>';
+    container.appendChild(header);
+
+    const grid = document.createElement('div');
+    grid.className = 'grid-2';
+    PAGES.filter(p => p.roles.includes(currentRole) && p.id !== 'features_menu').forEach(p => {
+      const btn = document.createElement('button');
+      btn.className = 'card';
+      btn.style.cssText = 'display:flex; align-items:center; justify-content:space-between; margin-bottom:0; text-align:right;';
+      btn.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px; font-weight:bold;">
+          <span style="color:var(--secondary);">${getSvgIcon(p.icon)}</span>
+          <span>${p.title}</span>
+        </div>
+        <span style="color:var(--text-muted);">←</span>
+      `;
+      btn.onclick = () => navigateTo(p.id);
+      grid.appendChild(btn);
+    });
+    container.appendChild(grid);
+  }
+
+  /* ==========================================================================
+     صفحه ۲: نوبت‌دهی و ملاقات‌ها (رزرو هوشمند + جلوگیری از تداخل + مدیریت بازه آزاد)
+     ========================================================================== */
+  function renderAppointmentsPage(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = '<h1 class="page-title" style="color:var(--feat-apt-fg);">نوبت‌دهی و ملاقات‌های مدرسه</h1>';
+    container.appendChild(header);
+    container.appendChild(createServerNotice('پس از تأیید هر ملاقات، بازه زمانی انتخاب‌شده به صورت خودکار از فهرست زمان‌های آزاد حذف می‌شود تا رزرو تکراری رخ ندهد.'));
+
+    const layout = document.createElement('div');
+    layout.className = 'grid-2';
+
+    // بخش اول: فرم ثبت درخواست ملاقات (برای والدین و دانش‌آموزان) یا تعریف زمان آزاد (برای کادر مدرسه)
+    const formCard = document.createElement('div');
+    formCard.className = 'card';
+
+    if (currentRole === 'teacher' || currentRole === 'deputy' || currentRole === 'admin') {
+      formCard.innerHTML = `
+        <div class="card-title"><span>تعریف زمان آزاد جدید برای ملاقات</span></div>
+        <div class="form-group">
+          <label class="form-label" for="slotStaffSelect">مسئول / دبیر</label>
+          <select id="slotStaffSelect" class="form-control">
+            ${appState.staff.map(s => `<option value="${s.id}">${s.name} (${s.role})</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newFreeSlotInput">تاریخ شمسی و بازه زمانی (مثال: ۱۴۰۵/۰۹/۱۹ - ۱۰:۰۰ تا ۱۰:۳۰)</label>
+          <input type="text" id="newFreeSlotInput" class="form-control" placeholder="۱۴۰۵/۰۹/۱۹ - ۱۰:۰۰ تا ۱۰:۳۰">
+        </div>
+        <button class="btn btn-primary" id="btnAddFreeSlot">افزودن به زمان‌های آزاد</button>
+      `;
+      formCard.querySelector('#btnAddFreeSlot').onclick = async () => {
+        const staffId = formCard.querySelector('#slotStaffSelect').value;
+        const slotVal = formCard.querySelector('#newFreeSlotInput').value.trim();
+        if (slotVal.length < 8) {
+          showToast('لطفاً تاریخ و بازه زمانی معتبر وارد کنید.', 'danger');
+          return;
+        }
+        const staffObj = appState.staff.find(s => s.id === staffId);
+        if (staffObj && !staffObj.freeSlots.includes(slotVal)) {
+          staffObj.freeSlots.push(slotVal);
+          await persistChanges('تعریف زمان آزاد ملاقات برای ' + staffObj.name);
+          showToast('بازه زمانی آزاد با موفقیت ثبت شد.', 'success');
+          navigateTo('appointments');
+        }
+      };
+    } else {
+      formCard.innerHTML = `
+        <div class="card-title"><span>درخواست ملاقات حضوری / مشاوره‌ای</span></div>
+        <div class="form-group">
+          <label class="form-label" for="aptStaffSelect">انتخاب شخص موردنظر</label>
+          <select id="aptStaffSelect" class="form-control">
+            ${appState.staff.map(s => `<option value="${s.id}">${s.name} - ${s.role}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="aptSlotSelect">انتخاب روز و ساعت آزاد</label>
+          <select id="aptSlotSelect" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="aptTopicInput">موضوع ملاقات</label>
+          <input type="text" id="aptTopicInput" class="form-control" placeholder="مثلاً: پیگیری وضعیت درسی یا مشاوره آموزشی">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="aptDescInput">توضیحات تکمیلی</label>
+          <textarea id="aptDescInput" class="form-control" rows="2" placeholder="توضیح کوتاه برای آمادگی بهتر دبیر یا معاون..."></textarea>
+        </div>
+        <button class="btn btn-primary" id="btnBookApt">ثبت درخواست ملاقات</button>
+      `;
+
+      const staffSelect = formCard.querySelector('#aptStaffSelect');
+      const slotSelect = formCard.querySelector('#aptSlotSelect');
+
+      function updateSlotsDropdown() {
+        const st = appState.staff.find(s => s.id === staffSelect.value);
+        slotSelect.innerHTML = '';
+        if (!st || st.freeSlots.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'زمان آزادی برای این شخص ثبت نشده است';
+          slotSelect.appendChild(opt);
+        } else {
+          st.freeSlots.forEach(sl => {
+            const opt = document.createElement('option');
+            opt.value = sl;
+            opt.textContent = sl;
+            slotSelect.appendChild(opt);
+          });
+        }
+      }
+      staffSelect.onchange = updateSlotsDropdown;
+      updateSlotsDropdown();
+
+      formCard.querySelector('#btnBookApt').onclick = async () => {
+        const st = appState.staff.find(s => s.id === staffSelect.value);
+        const slot = slotSelect.value;
+        const topic = formCard.querySelector('#aptTopicInput').value.trim();
+        const desc = formCard.querySelector('#aptDescInput').value.trim();
+
+        if (!slot) {
+          showToast('زمان آزادی برای رزرو انتخاب نشده است.', 'danger');
+          return;
+        }
+        if (topic.length < 3) {
+          showToast('لطفاً موضوع ملاقات را وارد کنید.', 'danger');
+          return;
+        }
+        // بررسی جلوگیری از رزرو هم‌زمان یک بازه
+        const conflict = appState.appointments.some(a => a.targetId === st.id && a.dateSlot === slot && a.status === 'تأییدشده');
+        if (conflict) {
+          showToast('این بازه زمانی قبلاً تأیید و رزرو شده است.', 'danger');
+          return;
+        }
+
+        appState.appointments.unshift({
+          id: 'APT-' + Date.now(),
+          requester: ROLE_LABELS[currentRole],
+          targetId: st.id,
+          targetName: st.name + ' (' + st.role + ')',
+          dateSlot: slot,
+          topic,
+          desc,
+          status: 'در انتظار تأیید',
+          messages: []
+        });
+        await persistChanges('ثبت درخواست ملاقات جدید با ' + st.name);
+        showToast('درخواست ملاقات ثبت شد و در انتظار تأیید مدرسه است.', 'success');
+        navigateTo('appointments');
+      };
+    }
+
+    // بخش دوم: فهرست ملاقات‌ها و تغییر وضعیت
+    const listCard = document.createElement('div');
+    listCard.className = 'card';
+    listCard.innerHTML = '<div class="card-title"><span>فهرست ملاقات‌ها و مدیریت وضعیت</span></div>';
+
+    if (appState.appointments.length === 0) {
+      listCard.innerHTML += '<p style="color:var(--text-muted);">ملاقاتی ثبت نشده است.</p>';
+    } else {
+      appState.appointments.forEach(apt => {
+        const pillCls = apt.status === 'تأییدشده' ? 'pill-success' : (apt.status === 'در انتظار تأیید' ? 'pill-warning' : 'pill-danger');
+        const item = document.createElement('div');
+        item.style.cssText = 'border:1px solid var(--border-color); border-radius:12px; padding:12px; margin-bottom:10px;';
+        item.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong>${apt.targetName}</strong>
+            <span class="pill ${pillCls}">${apt.status}</span>
+          </div>
+          <div style="font-size:12px; color:var(--secondary); margin-top:4px;">زمان: ${apt.dateSlot}</div>
+          <div style="font-size:13px; margin-top:4px;">موضوع: ${apt.topic}</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">درخواست‌کننده: ${apt.requester}</div>
+          <div class="apt-actions" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;"></div>
+        `;
+        const actions = item.querySelector('.apt-actions');
+
+        if ((currentRole === 'teacher' || currentRole === 'deputy' || currentRole === 'admin') && apt.status === 'در انتظار تأیید') {
+          const btnApprove = document.createElement('button');
+          btnApprove.className = 'btn btn-sm btn-success';
+          btnApprove.textContent = 'تأیید ملاقات';
+          btnApprove.onclick = async () => {
+            apt.status = 'تأییدشده';
+            // قفل کردن و حذف بازه تأییدشده از زمان‌های آزاد برای جلوگیری از رزرو هم‌زمان
+            const st = appState.staff.find(s => s.id === apt.targetId);
+            if (st) {
+              st.freeSlots = st.freeSlots.filter(sl => sl !== apt.dateSlot);
+            }
+            await persistChanges('تأیید ملاقات ' + apt.id);
+            showToast('ملاقات تأیید شد و این بازه زمانی قفل گردید.', 'success');
+            navigateTo('appointments');
+          };
+
+          const btnReject = document.createElement('button');
+          btnReject.className = 'btn btn-sm btn-danger';
+          btnReject.textContent = 'رد درخواست';
+          btnReject.onclick = () => {
+            askConfirmation('رد درخواست ملاقات', 'آیا از رد این درخواست ملاقات اطمینان دارید؟', async () => {
+              apt.status = 'ردشده';
+              await persistChanges('رد ملاقات ' + apt.id);
+              showToast('وضعیت ملاقات به ردشده تغییر یافت.', 'warning');
+              navigateTo('appointments');
+            });
+          };
+          actions.appendChild(btnApprove);
+          actions.appendChild(btnReject);
+        }
+
+        if (apt.status !== 'لغوشده' && apt.status !== 'ردشده') {
+          const btnCancel = document.createElement('button');
+          btnCancel.className = 'btn btn-sm btn-outline';
+          btnCancel.textContent = 'لغو ملاقات';
+          btnCancel.onclick = () => {
+            askConfirmation('لغو ملاقات', 'آیا از لغو این ملاقات مطمئن هستید؟', async () => {
+              apt.status = 'لغوشده';
+              await persistChanges('لغو ملاقات ' + apt.id);
+              showToast('ملاقات لغو شد.', 'info');
+              navigateTo('appointments');
+            });
+          };
+          actions.appendChild(btnCancel);
+        }
+
+        listCard.appendChild(item);
+      });
+    }
+
+    layout.appendChild(formCard);
+    layout.appendChild(listCard);
+    container.appendChild(layout);
+  }
+
+  /* ==========================================================================
+     صفحه ۳: حضور و غیاب (ثبت غیبت/تأخیر + ثبت علت و مدرک توسط والدین + تأیید مدرسه)
+     ========================================================================== */
+  function renderAttendancePage(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = `
+      <h1 class="page-title" style="color:var(--feat-att-fg);">مدیریت حضور و غیاب</h1>
+      <button class="btn btn-sm btn-outline no-print" id="btnExportAttCsv">خروجی CSV اکسل</button>
+    `;
+    container.appendChild(header);
+
+    header.querySelector('#btnExportAttCsv').onclick = () => {
+      const rows = [['نام دانش‌آموز', 'کلاس', 'تاریخ', 'نوع مورد', 'علت اعلام‌شده', 'وضعیت بررسی']];
+      appState.attendance.forEach(a => rows.push([a.studentName, a.className, a.date, a.type, a.reason, a.justified]));
+      downloadCsv('gozaresh_hozoor_f2.csv', rows);
+    };
+
+    // کارت محاسبه درصد حضور
+    const statsCard = document.createElement('div');
+    statsCard.className = 'card';
+    statsCard.style.backgroundColor = 'var(--feat-att-bg)';
+    const st0 = appState.students[0];
+    statsCard.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <strong>خلاصه حضور دانش‌آموز نمونه (${st0.name} - ${st0.className})</strong>
+          <div style="font-size:12px; margin-top:4px;">جلسات حضور: ${toFaDigits(st0.presentSessions)} از ${toFaDigits(st0.totalSessions)} جلسه ثبت‌شده</div>
+        </div>
+        <div style="font-size:20px; font-weight:bold; color:var(--feat-att-fg);">
+          درصد حضور: ${Calculations.attendancePercent(st0)}
+        </div>
+      </div>
+    `;
+    container.appendChild(statsCard);
+
+    // فرم ثبت غیبت یا تأخیر (فقط برای معلم، معاون و مدیر)
+    if (['teacher', 'deputy', 'admin'].includes(currentRole)) {
+      const addCard = document.createElement('div');
+      addCard.className = 'card';
+      addCard.innerHTML = `
+        <div class="card-title"><span>ثبت غیبت یا تأخیر جدید</span></div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="attStudentSelect">انتخاب دانش‌آموز</label>
+            <select id="attStudentSelect" class="form-control">
+              ${appState.students.map(s => `<option value="${s.id}">${s.name} (${s.className})</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="attTypeSelect">نوع ثبت</label>
+            <select id="attTypeSelect" class="form-control">
+              <option value="غیبت روزانه">غیبت روزانه</option>
+              <option value="غیبت ساعتی">غیبت ساعتی</option>
+              <option value="تأخیر ورود">تأخیر ورود</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="attDateInput">تاریخ شمسی</label>
+          <input type="text" id="attDateInput" class="form-control" value="${getTodayJalali()}">
+        </div>
+        <button class="btn btn-success" id="btnSaveAttendance">ثبت در سوابق حضور و غیاب</button>
+      `;
+      addCard.querySelector('#btnSaveAttendance').onclick = async () => {
+        const stId = addCard.querySelector('#attStudentSelect').value;
+        const type = addCard.querySelector('#attTypeSelect').value;
+        const date = addCard.querySelector('#attDateInput').value.trim() || getTodayJalali();
+        const st = appState.students.find(s => s.id === stId);
+        if (!st) return;
+
+        appState.attendance.unshift({
+          id: 'ATT-' + Date.now(),
+          studentId: st.id,
+          studentName: st.name,
+          className: st.className,
+          date,
+          type,
+          reason: 'در انتظار ثبت علت توسط والدین',
+          justified: 'در انتظار بررسی',
+          evidenceName: ''
+        });
+        if (type.includes('غیبت') && st.presentSessions > 0) {
+          st.presentSessions -= 1;
+        }
+        await persistChanges('ثبت ' + type + ' برای ' + st.name);
+        showToast('وضعیت حضور و غیاب با موفقیت ثبت شد.', 'success');
+        navigateTo('attendance');
+      };
+      container.appendChild(addCard);
+    }
+
+    // فیلتر و جدول سوابق غیبت
+    const listCard = document.createElement('div');
+    listCard.className = 'card';
+    listCard.innerHTML = `
+      <div class="card-title"><span>سوابق غیبت و تأخیر (امکان توجیه توسط والدین و تأیید مدرسه)</span></div>
+      <div class="filter-bar">
+        <input type="text" id="attSearchInput" class="form-control" placeholder="جست‌وجوی نام دانش‌آموز...">
+        <select id="attClassFilter" class="form-control">
+          <option value="">همه کلاس‌ها</option>
+          ${appState.schoolInfo.classes.map(c => `<option value="${c}">${c}</option>`).join('')}
+        </select>
+        <select id="attStatusFilter" class="form-control">
+          <option value="">همه وضعیت‌ها</option>
+          <option value="تأییدشده (موجه)">تأییدشده (موجه)</option>
+          <option value="در انتظار بررسی">در انتظار بررسی</option>
+          <option value="غیرموجه">غیرموجه</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>دانش‌آموز</th>
+              <th>کلاس</th>
+              <th>تاریخ</th>
+              <th>نوع</th>
+              <th>علت و مدرک والدین</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="attTableBody"></tbody>
+        </table>
+      </div>
+    `;
+
+    function renderAttRows() {
+      const q = normalizeFa(listCard.querySelector('#attSearchInput').value);
+      const cls = listCard.querySelector('#attClassFilter').value;
+      const stt = listCard.querySelector('#attStatusFilter').value;
+      const tbody = listCard.querySelector('#attTableBody');
+      tbody.innerHTML = '';
+
+      const filtered = appState.attendance.filter(a => {
+        if (q && !normalizeFa(a.studentName).includes(q)) return false;
+        if (cls && a.className !== cls) return false;
+        if (stt && a.justified !== stt) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">موردی مطابق فیلتر انتخابی یافت نشد.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(item => {
+        const tr = document.createElement('tr');
+        const pillCls = item.justified.includes('موجه') && !item.justified.includes('غیر') ? 'pill-success' : (item.justified === 'غیرموجه' ? 'pill-danger' : 'pill-warning');
+        tr.innerHTML = `
+          <td><strong>${item.studentName}</strong></td>
+          <td>${item.className}</td>
+          <td>${item.date}</td>
+          <td>${item.type}</td>
+          <td>${item.reason} ${item.evidenceName ? '<br><small style="color:var(--secondary);">پیوست: ' + item.evidenceName + '</small>' : ''}</td>
+          <td><span class="pill ${pillCls}">${item.justified}</span></td>
+          <td class="att-row-actions"></td>
+        `;
+        const actCell = tr.querySelector('.att-row-actions');
+
+        if (currentRole === 'parent') {
+          const btnExplain = document.createElement('button');
+          btnExplain.className = 'btn btn-sm btn-outline';
+          btnExplain.textContent = 'ثبت علت / مدرک';
+          btnExplain.onclick = () => {
+            openModal('اعلام علت غیبت و بارگذاری مدرک', (mBody) => {
+              mBody.innerHTML = `
+                <div class="form-group">
+                  <label class="form-label" for="excuseText">توضیح علت غیبت یا تأخیر</label>
+                  <textarea id="excuseText" class="form-control" rows="3">${item.reason}</textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="excuseFile">انتخاب تصویر یا گواهی (از گالری / فایل)</label>
+                  <input type="file" id="excuseFile" class="form-control" accept="image/*,.pdf">
+                </div>
+                <button class="btn btn-primary" id="saveExcuseBtn">ارسال به مدرسه</button>
+              `;
+              mBody.querySelector('#saveExcuseBtn').onclick = async () => {
+                const txt = mBody.querySelector('#excuseText').value.trim();
+                const fileInput = mBody.querySelector('#excuseFile');
+                if (txt.length < 3) {
+                  showToast('لطفاً علت غیبت را وارد کنید.', 'danger');
+                  return;
+                }
+                item.reason = txt;
+                if (fileInput.files && fileInput.files[0]) {
+                  item.evidenceName = fileInput.files[0].name;
+                }
+                item.justified = 'در انتظار بررسی';
+                closeModal();
+                await persistChanges('ثبت علت غیبت توسط والدین برای ' + item.studentName);
+                showToast('علت غیبت و پیوست برای بررسی مدرسه ثبت شد.', 'success');
+                renderAttRows();
+              };
+            });
+          };
+          actCell.appendChild(btnExplain);
+        }
+
+        if (['deputy', 'admin'].includes(currentRole)) {
+          const btnJustify = document.createElement('button');
+          btnJustify.className = 'btn btn-sm btn-success';
+          btnJustify.textContent = 'تأیید موجه';
+          btnJustify.onclick = async () => {
+            item.justified = 'تأییدشده (موجه)';
+            await persistChanges('تأیید موجه بودن غیبت ' + item.studentName);
+            showToast('غیبت به عنوان موجه تأیید شد.', 'success');
+            renderAttRows();
+          };
+          actCell.appendChild(btnJustify);
+        }
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    listCard.querySelector('#attSearchInput').oninput = renderAttRows;
+    listCard.querySelector('#attClassFilter').onchange = renderAttRows;
+    listCard.querySelector('#attStatusFilter').onchange = renderAttRows;
+    renderAttRows();
+    container.appendChild(listCard);
+  }
+
+  /* ==========================================================================
+     صفحه ۴: تکالیف (تعیین تکلیف توسط معلم + ارسال پاسخ دانش‌آموز + نمره‌دهی)
+     ========================================================================== */
+  function renderHomeworkPage(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = `<h1 class="page-title" style="color:var(--feat-hw-fg);">مدیریت تکالیف درسی</h1>`;
+    if (['teacher', 'admin'].includes(currentRole)) {
+      const btnNew = document.createElement('button');
+      btnNew.className = 'btn btn-primary';
+      btnNew.textContent = '+ ثبت تکلیف جدید';
+      btnNew.onclick = () => {
+        openModal('ثبت تکلیف جدید برای کلاس', (mBody) => {
+          mBody.innerHTML = `
+            <div class="form-group">
+              <label class="form-label" for="hwTitle">عنوان تکلیف</label>
+              <input type="text" id="hwTitle" class="form-control" placeholder="مثلاً: تمرین سری چهارم فیزیک">
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="hwSubject">نام درس</label>
+                <input type="text" id="hwSubject" class="form-control" value="ریاضی">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="hwClass">کلاس هدف</label>
+                <select id="hwClass" class="form-control">
+                  ${appState.schoolInfo.classes.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="hwDue">مهلت تحویل (تقویم شمسی)</label>
+              <input type="text" id="hwDue" class="form-control" value="۱۴۰۵/۰۹/۲۰">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="hwDesc">شرح و دستورالعمل تکلیف</label>
+              <textarea id="hwDesc" class="form-control" rows="3"></textarea>
+            </div>
+            <button class="btn btn-primary" id="saveNewHwBtn">انتشار تکلیف</button>
+          `;
+          mBody.querySelector('#saveNewHwBtn').onclick = async () => {
+            const title = mBody.querySelector('#hwTitle').value.trim();
+            const subject = mBody.querySelector('#hwSubject').value.trim();
+            const className = mBody.querySelector('#hwClass').value;
+            const dueDate = mBody.querySelector('#hwDue').value.trim();
+            const description = mBody.querySelector('#hwDesc').value.trim();
+            if (title.length < 3) {
+              showToast('عنوان تکلیف را وارد کنید.', 'danger');
+              return;
+            }
+            appState.homeworks.unshift({
+              id: 'HW-' + Date.now(),
+              title,
+              subject,
+              className,
+              teacher: 'خانم محمدی',
+              dueDate,
+              description,
+              submissions: []
+            });
+            closeModal();
+            await persistChanges('ثبت تکلیف جدید: ' + title);
+            showToast('تکلیف جدید برای کلاس ' + className + ' ثبت شد.', 'success');
+            navigateTo('homework');
+          };
+        });
+      };
+      header.appendChild(btnNew);
+    }
+    container.appendChild(header);
+
+    appState.homeworks.forEach(hw => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const studentSub = hw.submissions.find(s => s.studentId === 'ST-101');
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+          <div>
+            <span class="pill pill-warning">${hw.subject} • ${hw.className}</span>
+            <h2 style="font-size:16px; margin-top:6px;">${hw.title}</h2>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">دبیر: ${hw.teacher} | مهلت تحویل: <strong>${hw.dueDate}</strong></div>
+          </div>
+          <span class="pill ${studentSub ? 'pill-success' : 'pill-danger'}">${studentSub ? 'تحویل‌شده توسط سارا رضایی' : 'تحویل‌نشده'}</span>
+        </div>
+        <p style="margin-top:10px; font-size:13px;">${hw.description}</p>
+        <div class="hw-footer" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-color); display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;"></div>
+      `;
+
+      const footer = card.querySelector('.hw-footer');
+      if (currentRole === 'student') {
+        const btnSubmit = document.createElement('button');
+        btnSubmit.className = 'btn btn-sm btn-primary';
+        btnSubmit.textContent = studentSub ? 'ویرایش پاسخ ارسالی' : 'ارسال پاسخ و فایل تکلیف';
+        btnSubmit.onclick = () => {
+          openModal('ارسال پاسخ تکلیف: ' + hw.title, (mBody) => {
+            mBody.innerHTML = `
+              <div class="form-group">
+                <label class="form-label" for="subFile">انتخاب فایل PDF یا تصویر پاسخ</label>
+                <input type="file" id="subFile" class="form-control" accept=".pdf,image/*">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="subNote">توضیح دانش‌آموز</label>
+                <textarea id="subNote" class="form-control" rows="2" placeholder="توضیح کوتاه درباره پاسخ..."></textarea>
+              </div>
+              <button class="btn btn-success" id="confirmSubBtn">ثبت تحویل تکلیف</button>
+            `;
+            mBody.querySelector('#confirmSubBtn').onclick = async () => {
+              const fInput = mBody.querySelector('#subFile');
+              const fName = (fInput.files && fInput.files[0]) ? fInput.files[0].name : 'pasokh_danesh_amooz.pdf';
+              if (studentSub) {
+                studentSub.fileName = fName;
+              } else {
+                hw.submissions.push({
+                  studentId: 'ST-101',
+                  studentName: 'سارا رضایی',
+                  status: 'تحویل‌شده',
+                  score: null,
+                  feedback: '',
+                  fileName: fName
+                });
+              }
+              closeModal();
+              await persistChanges('تحویل تکلیف ' + hw.title + ' توسط سارا رضایی');
+              showToast('پاسخ تکلیف با موفقیت ثبت شد.', 'success');
+              navigateTo('homework');
+            };
+          });
+        };
+        footer.appendChild(btnSubmit);
+      }
+
+      if (['teacher', 'admin'].includes(currentRole)) {
+        const btnGrade = document.createElement('button');
+        btnGrade.className = 'btn btn-sm btn-secondary';
+        btnGrade.textContent = 'بررسی پاسخ‌ها و نمره‌دهی (' + toFaDigits(hw.submissions.length) + ')';
+        btnGrade.onclick = () => {
+          openModal('بررسی پاسخ‌های دریافتی', (mBody) => {
+            if (hw.submissions.length === 0) {
+              mBody.innerHTML = '<p>هنوز پاسخی برای این تکلیف ارسال نشده است.</p>';
+              return;
+            }
+            hw.submissions.forEach(sub => {
+              const box = document.createElement('div');
+              box.style.cssText = 'border:1px solid var(--border-color); padding:10px; border-radius:10px; margin-bottom:10px;';
+              box.innerHTML = `
+                <div><strong>${sub.studentName}</strong> — فایل: <span style="color:var(--secondary);">${sub.fileName}</span></div>
+                <div class="grid-2" style="margin-top:8px;">
+                  <input type="number" step="0.25" min="0" max="20" class="form-control sub-score" placeholder="نمره از ۲۰" value="${sub.score !== null ? sub.score : ''}">
+                  <input type="text" class="form-control sub-fb" placeholder="بازخورد دبیر..." value="${sub.feedback || ''}">
+                </div>
+                <button class="btn btn-sm btn-success save-grade-btn" style="margin-top:8px;">ثبت نمره و بازخورد</button>
+              `;
+              box.querySelector('.save-grade-btn').onclick = async () => {
+                const sc = parseFloat(box.querySelector('.sub-score').value);
+                const fb = box.querySelector('.sub-fb').value.trim();
+                if (isNaN(sc) || sc < 0 || sc > 20) {
+                  showToast('نمره باید عددی بین ۰ تا ۲۰ باشد.', 'danger');
+                  return;
+                }
+                sub.score = sc;
+                sub.feedback = fb;
+                await persistChanges('ثبت نمره تکلیف برای ' + sub.studentName);
+                showToast('نمره و بازخورد ثبت شد.', 'success');
+                closeModal();
+                navigateTo('homework');
+              };
+              mBody.appendChild(box);
+            });
+          });
+        };
+        footer.appendChild(btnGrade);
+      }
+
+      if (studentSub && studentSub.score !== null) {
+        const scoreInfo = document.createElement('span');
+        scoreInfo.style.fontSize = '12px';
+        scoreInfo.innerHTML = `نمره: <strong>${toFaDigits(studentSub.score)} از ۲۰</strong> | بازخورد: ${studentSub.feedback || 'ثبت نشده'}`;
+        footer.appendChild(scoreInfo);
+      }
+
+      container.appendChild(card);
+    });
+  }
+
+  /* ==========================================================================
+     صفحه ۵: پیشرفت تحصیلی (کارنامه + میانگین وزنی + نمودار + هشدار افت واقعی)
+     ========================================================================== */
+  function renderProgressPage(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = `
+      <h1 class="page-title" style="color:var(--feat-prog-fg);">پیشرفت تحصیلی و کارنامه</h1>
+      <button class="btn btn-sm btn-outline no-print" onclick="window.print()">چاپ کارنامه / PDF</button>
+    `;
+    container.appendChild(header);
+
+    const stId = 'ST-101';
+    const studentGrades = appState.grades.filter(g => g.studentId === stId);
+
+    // تشخیص خودکار افت تحصیلی بر اساس مقایسه با دوره قبل
+    const drops = studentGrades.filter(g => g.prevScore && (g.prevScore - g.score) >= 1);
+    if (drops.length > 0) {
+      const warnBox = document.createElement('div');
+      warnBox.className = 'card';
+      warnBox.style.borderRight = '4px solid var(--danger)';
+      warnBox.innerHTML = `
+        <strong style="color:var(--danger);">هشدار هوشمند روند تحصیلی:</strong>
+        <p style="font-size:13px; margin-top:4px;">در درس «${drops[0].subject}» کاهش نمره نسبت به ارزشیابی قبلی (${toFaDigits(drops[0].prevScore)} به ${toFaDigits(drops[0].score)}) مشاهده شده است. پیشنهاد می‌شود جلسه‌ای با دبیر مربوطه رزرو نمایید.</p>
+      `;
+      container.appendChild(warnBox);
+    }
+
+    // کارت میانگین کل و نمودار ستونی نمرات
+    const chartCard = document.createElement('div');
+    chartCard.className = 'card';
+    chartCard.innerHTML = `
+      <div class="card-title">
+        <span>نمودار مقایسه‌ای نمرات دروس (سارا رضایی - نهم الف)</span>
+        <span class="pill pill-info">میانگین وزنی: ${Calculations.weightedAverage(stId)}</span>
+      </div>
+      <div class="chart-bars">
+        ${studentGrades.map(g => {
+          const hPct = Math.min(100, Math.max(10, (g.score / 20) * 100));
+          return `
+            <div class="chart-col">
+              <span style="font-size:11px; font-weight:bold;">${toFaDigits(g.score)}</span>
+              <div class="chart-bar-fill" style="height:${hPct}%;"></div>
+              <span style="font-size:11px; text-align:center;">${g.subject}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    container.appendChild(chartCard);
+
+    // جدول نمرات و امکان ثبت نمره جدید توسط معلم
+    const tableCard = document.createElement('div');
+    tableCard.className = 'card';
+    tableCard.innerHTML = `
+      <div class="card-title"><span>کارنامه تفصیلی و گزارش دبیران</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>نام درس</th>
+              <th>ضریب</th>
+              <th>نمره دوره قبل</th>
+              <th>نمره فعلی</th>
+              <th>تحلیل و گزارش دبیر</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${studentGrades.map(g => `
+              <tr>
+                <td><strong>${g.subject}</strong></td>
+                <td>${toFaDigits(g.coefficient)}</td>
+                <td>${toFaDigits(g.prevScore)}</td>
+                <td><span class="pill ${g.score >= 18 ? 'pill-success' : 'pill-warning'}">${toFaDigits(g.score)}</span></td>
+                <td>${g.teacherNote}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    if (['teacher', 'admin'].includes(currentRole)) {
+      const addGradeWrap = document.createElement('div');
+      addGradeWrap.style.marginTop = '14px';
+      addGradeWrap.innerHTML = `
+        <div class="grid-2">
+          <select id="gradeSubjectSel" class="form-control">
+            ${studentGrades.map(g => `<option value="${g.id}">${g.subject}</option>`).join('')}
+          </select>
+          <input type="number" step="0.25" min="0" max="20" id="newGradeVal" class="form-control" placeholder="نمره جدید (۰ تا ۲۰)">
+        </div>
+        <button class="btn btn-primary btn-sm" style="margin-top:8px;" id="btnUpdateGrade">به‌روزرسانی نمره</button>
+      `;
+      addGradeWrap.querySelector('#btnUpdateGrade').onclick = async () => {
+        const gId = addGradeWrap.querySelector('#gradeSubjectSel').value;
+        const val = parseFloat(addGradeWrap.querySelector('#newGradeVal').value);
+        if (isNaN(val) || val < 0 || val > 20) {
+          showToast('نمره معتبر بین ۰ تا ۲۰ وارد کنید.', 'danger');
+          return;
+        }
+        const gObj = appState.grades.find(g => g.id === gId);
+        if (gObj) {
+          gObj.prevScore = gObj.score;
+          gObj.score = val;
+          await persistChanges('به‌روزرسانی نمره درس ' + gObj.subject);
+          showToast('نمره جدید ثبت و معدل بازمحاسبه شد.', 'success');
+          navigateTo('progress');
+        }
+      };
+      tableCard.appendChild(addGradeWrap);
+    }
+
+    container.appendChild(tableCard);
+  }
+
+  /* ==========================================================================
+     صفحه ۶: ثبت‌نام اردو (ظرفیت واقعی + رضایت‌نامه والدین + تأیید مسئول)
+     ========================================================================== */
+  function renderCampsPage(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = '<h1 class="page-title" style="color:var(--sub-camp-fg);">اردوهای علمی و تربیتی مدرسه</h1>';
+    container.appendChild(header);
+
+    appState.camps.forEach(camp => {
+      const stats = Calculations.capacityStats(camp);
+      const isReg = camp.registered.some(r => r.studentId === 'ST-101');
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <h2 style="font-size:16px;">${camp.title}</h2>
+          <span class="pill pill-info">تکمیل ظرفیت: ${stats.percentText}</span>
+        </div>
+        <p style="margin-top:8px;">${camp.description}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--text-muted); margin-top:10px;">
+          <span>تاریخ اجرا: <strong>${camp.date}</strong></span>
+          <span>مقصد: <strong>${camp.destination}</strong></span>
+          <span>هزینه: <strong>${camp.cost}</strong></span>
+          <span>ظرفیت باقی‌مانده: <strong>${stats.remainingText}</strong></span>
+        </div>
+        <div class="camp-actions" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;"></div>
+      `;
+      const actions = card.querySelector('.camp-actions');
+      if (currentRole === 'parent' || currentRole === 'student') {
+        const btnReg = document.createElement('button');
+        btnReg.className = 'btn btn-primary btn-sm';
+        btnReg.textContent = isReg ? 'ثبت‌نام انجام شده است' : 'ثبت‌نام و تکمیل رضایت‌نامه ولی';
+        btnReg.disabled = isReg || stats.remaining === 0;
+        btnReg.onclick = async () => {
+          camp.registered.push({ studentId: 'ST-101', studentName: 'سارا رضایی', parentConsent: true, status: 'تأییدشده' });
+          await persistChanges('ثبت‌نام سارا رضایی در ' + camp.title);
+          showToast('ثبت‌نام اردو با رضایت‌نامه ثبت شد.', 'success');
+          navigateTo('camps');
+        };
+        actions.appendChild(btnReg);
+      }
+      container.appendChild(card);
+    });
+  }
+
+  /* ==========================================================================
+     صفحه ۷: ثبت‌نام کارسوق‌های علمی
+     ========================================================================== */
+  function renderKarsooqPage(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = '<h1 class="page-title" style="color:var(--sub-kar-fg);">کارسوق‌ها و فعالیت‌های پژوهشی</h1>';
+    container.appendChild(header);
+
+    appState.karsooq.forEach(k => {
+      const stats = Calculations.capacityStats(k);
+      const isReg = k.registered.some(r => r.studentId === 'ST-101');
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <h2 style="font-size:16px;">${k.title}</h2>
+          <span class="pill pill-info">پایه‌های مجاز: ${k.allowedGrades.join('، ')}</span>
+        </div>
+        <p style="margin-top:8px;">${k.description}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--text-muted); margin-top:10px;">
+          <span>مسئول کارسوق: <strong>${k.mentor}</strong></span>
+          <span>مهلت ثبت‌نام: <strong>${k.deadline}</strong></span>
+          <span>ظرفیت باقی‌مانده: <strong>${stats.remainingText}</strong></span>
+        </div>
+        <div class="kar-actions" style="margin-top:12px;"></div>
+      `;
+      const act = card.querySelector('.kar-actions');
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-sm btn-accent';
+      btn.textContent = isReg ? 'عضو این کارسوق هستید' : 'درخواست ثبت‌نام در کارسوق';
+      btn.disabled = isReg;
+      btn.onclick = async () => {
+        k.registered.push({ studentId: 'ST-101', studentName: 'سارا رضایی', status: 'تأییدشده' });
+        await persistChanges('ثبت‌نام در کارسوق ' + k.title);
+        showToast('ثبت‌نام در کارسوق با موفقیت انجام شد.', 'success');
+        navigateTo('karsooq');
+      };
+      act.appendChild(btn);
+      container.appendChild(card);
+    });
+  }
+
+  /* ==========================================================================
+     صفحه ۸: برنامه هفتگی کلاس‌ها
+     ========================================================================== */
+  function renderSchedulePage(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = `
+      <h1 class="page-title" style="color:var(--sub-sched-fg);">برنامه هفتگی کلاس‌ها</h1>
+      <select id="scheduleClassSelect" class="form-control" style="width:auto; min-width:160px;">
+        ${Object.keys(appState.schedule).map(c => `<option value="${c}">${c}</option>`).join('')}
+      </select>
+    `;
+    container.appendChild(header);
+
+    const tableCard = document.createElement('div');
+    tableCard.className = 'card';
+    tableCard.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>روز هفته</th>
+              <th>زنگ اول (۰۷:۴۵ تا ۰۹:۱۵)</th>
+              <th>زنگ دوم (۰۹:۳۰ تا ۱۱:۰۰)</th>
+              <th>زنگ سوم (۱۱:۱۵ تا ۱۲:۴۵)</th>
+              <th>زنگ چهارم (۱۳:۱۵ تا ۱۴:۳۰)</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleTbody"></tbody>
+        </table>
+      </div>
+    `;
+
+    const sel = header.querySelector('#scheduleClassSelect');
+    function fillSchedule() {
+      const rows = appState.schedule[sel.value] || [];
+      const tbody = tableCard.querySelector('#scheduleTbody');
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.day}</strong></td>
+          <td>${r.slots[0] || '-'}</td>
+          <td>${r.slots[1] || '-'}</td>
+          <td>${r.slots[2] || '-'}</td>
+          <td>${r.slots[3] || '-'}</td>
+        </tr>
+      `).join('');
+    }
+    sel.onchange = fillSchedule;
+    fillSchedule();
+    container.appendChild(tableCard);
+  }
+
+  /* ==========================================================================
+     صفحه ۹: اطلاعیه‌ها (جست‌وجوی فارسی نرمال + افزودن اطلاعیه توسط مدیر/معاون)
+     ========================================================================== */
+  function renderAnnouncementsPage(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = '<h1 class="page-title" style="color:var(--sub-news-fg);">تابلو اطلاعیه‌های مدرسه</h1>';
+    if (['admin', 'deputy'].includes(currentRole)) {
+      const btnAdd = document.createElement('button');
+      btnAdd.className = 'btn btn-primary';
+      btnAdd.textContent = '+ انتشار اطلاعیه جدید';
+      btnAdd.onclick = () => {
+        openModal('انتشار اطلاعیه جدید', (mBody) => {
+          mBody.innerHTML = `
+            <div class="form-group">
+              <label class="form-label" for="annTitle">عنوان اطلاعیه</label>
+              <input type="text" id="annTitle" class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="annCat">دسته‌بندی</label>
+              <select id="annCat" class="form-control">
+                <option value="عمومی">عمومی</option>
+                <option value="اختصاصی پایه">اختصاصی پایه</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="annText">متن اطلاعیه</label>
+              <textarea id="annText" class="form-control" rows="4"></textarea>
+            </div>
+            <label style="display:flex; align-items:center; gap:6px; margin-bottom:12px;">
+              <input type="checkbox" id="annImp"> علامت‌گذاری به عنوان اطلاعیه مهم
+            </label>
+            <button class="btn btn-primary" id="saveAnnBtn">انتشار</button>
+          `;
+          mBody.querySelector('#saveAnnBtn').onclick = async () => {
+            const title = mBody.querySelector('#annTitle').value.trim();
+            const body = mBody.querySelector('#annText').value.trim();
+            if (title.length < 3 || body.length < 5) {
+              showToast('عنوان و متن اطلاعیه را کامل وارد کنید.', 'danger');
+              return;
+            }
+            appState.announcements.unshift({
+              id: 'ANN-' + Date.now(),
+              title,
+              category: mBody.querySelector('#annCat').value,
+              targetClass: 'همه پایه‌ها',
+              date: getTodayJalali(),
+              expiry: '۱۴۰۵/۱۰/۳۰',
+              important: mBody.querySelector('#annImp').checked,
+              body
+            });
+            closeModal();
+            await persistChanges('انتشار اطلاعیه: ' + title);
+            showToast('اطلاعیه جدید منتشر شد.', 'success');
+            navigateTo('announcements');
+          };
+        });
+      };
+      header.appendChild(btnAdd);
+    }
+    container.appendChild(header);
+
+    const searchBox = document.createElement('div');
+    searchBox.className = 'card';
+    searchBox.innerHTML = `<input type="text" id="annSearchInput" class="form-control" placeholder="جست‌وجو در عنوان و متن اطلاعیه‌ها...">`;
+    container.appendChild(searchBox);
+
+    const listWrap = document.createElement('div');
+    function drawAnns() {
+      const q = normalizeFa(searchBox.querySelector('#annSearchInput').value);
+      listWrap.innerHTML = '';
+      const filtered = appState.announcements.filter(a => !q || normalizeFa(a.title + ' ' + a.body).includes(q));
+      if (filtered.length === 0) {
+        listWrap.innerHTML = '<div class="card"><p style="color:var(--text-muted);">اطلاعیه‌ای یافت نشد.</p></div>';
+        return;
+      }
+      filtered.forEach(ann => {
+        const c = document.createElement('div');
+        c.className = 'card';
+        c.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h2 style="font-size:15px;">${ann.title}</h2>
+            <div style="display:flex; gap:6px;">
+              ${ann.important ? '<span class="pill pill-danger">مهم</span>' : ''}
+              <span class="pill pill-neutral">${ann.category}</span>
+            </div>
+          </div>
+          <p style="margin-top:8px;">${ann.body}</p>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:10px;">تاریخ انتشار: ${ann.date} | اعتبار تا: ${ann.expiry}</div>
+        `;
+        listWrap.appendChild(c);
+      });
+    }
+    searchBox.querySelector('#annSearchInput').oninput = drawAnns;
+    drawAnns();
+    container.appendChild(listWrap);
+  }
+
+  /* ==========================================================================
+     صفحه ۱۰: ارتباط با مدرسه (پیام‌رسان داخلی با توضیح شفاف وضعیت سرور)
+     ========================================================================== */
+  function renderMessagesPage(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = '<h1 class="page-title" style="color:var(--sub-chat-fg);">ارتباط مستقیم با کادر مدرسه</h1>';
+    container.appendChild(header);
+    container.appendChild(createServerNotice('پیام‌های ثبت‌شده در این بخش در پیش‌نمایش محلی ذخیره می‌شوند. ارسال واقعی بین دستگاه‌ها و دریافت اعلان آنی به اتصال سرور مرکزی نیاز دارد.'));
+
+    const layout = document.createElement('div');
+    layout.className = 'grid-2';
+
+    const threadsCard = document.createElement('div');
+    threadsCard.className = 'card';
+    threadsCard.innerHTML = '<div class="card-title"><span>گفت‌وگوهای فعال</span></div>';
+
+    let activeMsgIdx = 0;
+    const chatCard = document.createElement('div');
+    chatCard.className = 'card';
+
+    function renderChat() {
+      threadsCard.querySelectorAll('.thread-btn').forEach(b => b.remove());
+      appState.messages.forEach((m, idx) => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-outline thread-btn';
+        b.style.cssText = 'width:100%; justify-content:space-between; margin-bottom:8px; ' + (idx === activeMsgIdx ? 'border-color:var(--secondary); background:var(--bg-surface-alt);' : '');
+        b.innerHTML = `<span>${m.contactRole}</span><span class="pill pill-info">${toFaDigits(m.thread.length)} پیام</span>`;
+        b.onclick = () => { activeMsgIdx = idx; renderChat(); };
+        threadsCard.appendChild(b);
+      });
+
+      const currentThread = appState.messages[activeMsgIdx];
+      chatCard.innerHTML = `
+        <div class="card-title"><span>گفت‌وگو با: ${currentThread.contactRole}</span></div>
+        <div style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; padding:8px; background:var(--bg-surface-alt); border-radius:10px; margin-bottom:12px;">
+          ${currentThread.thread.map(t => `
+            <div style="align-self:${t.sender === 'شما' ? 'flex-start' : 'flex-end'}; background:${t.sender === 'شما' ? 'var(--primary)' : 'var(--bg-surface)'}; color:${t.sender === 'شما' ? '#fff' : 'var(--text-main)'}; padding:8px 12px; border-radius:12px; max-width:85%; border:1px solid var(--border-color);">
+              <div style="font-size:11px; opacity:0.8; margin-bottom:2px;">${t.sender} • ${t.time}</div>
+              <div>${t.text}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="chatInput" class="form-control" placeholder="پیام خود را بنویسید...">
+          <button class="btn btn-primary" id="btnSendMsg">ارسال</button>
+        </div>
+      `;
+      chatCard.querySelector('#btnSendMsg').onclick = async () => {
+        const inp = chatCard.querySelector('#chatInput');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        currentThread.thread.push({
+          sender: 'شما',
+          text: txt,
+          time: toFaDigits(new Date().toTimeString().slice(0, 5)) + ' (ذخیره محلی)',
+          read: false
+        });
+        await persistChanges('ثبت پیام جدید در گفت‌وگو با ' + currentThread.contactRole);
+        showToast('پیام در حافظه محلی ثبت شد.', 'success');
+        renderChat();
+      };
+    }
+
+    renderChat();
+    layout.appendChild(threadsCard);
+    layout.appendChild(chatCard);
+    container.appendChild(layout);
+  }
+
+  /* ==========================================================================
+     صفحه ۱۱: ملاقات‌های من
+     ========================================================================== */
+  function renderMyAppointmentsPage(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = `
+      <h1 class="page-title">پیگیری ملاقات‌های من</h1>
+      <button class="btn btn-primary btn-sm" id="btnNewAptFromMy">+ رزرو ملاقات جدید</button>
+    `;
+    header.querySelector('#btnNewAptFromMy').onclick = () => navigateTo('appointments');
+    container.appendChild(header);
+
+    appState.appointments.forEach(apt => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong>${apt.targetName}</strong>
+          <span class="pill ${apt.status === 'تأییدشده' ? 'pill-success' : 'pill-warning'}">${apt.status}</span>
+        </div>
+        <div style="font-size:12px; color:var(--secondary); margin-top:4px;">زمان: ${apt.dateSlot}</div>
+        <div style="margin-top:6px;">موضوع: ${apt.topic}</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">توضیحات: ${apt.desc || 'ندارد'}</div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  /* ==========================================================================
+     صفحه ۱۲: مدیریت مدرسه (مدیریت کاربران، خروجی JSON/CSV، بازنشانی امن)
+     ========================================================================== */
+  function renderManagementPage(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = '<h1 class="page-title">پنل مدیریت دبیرستان فرزانگان ۲</h1>';
+    container.appendChild(header);
+
+    // پشتیبان‌گیری، بازیابی JSON و بازنشانی
+    const backupCard = document.createElement('div');
+    backupCard.className = 'card';
+    backupCard.innerHTML = `
+      <div class="card-title"><span>پشتیبان‌گیری، بازیابی و گزارش‌های مدیریتی</span></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn btn-primary btn-sm" id="btnExportJson">خروجی پشتیبان JSON</button>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          بازیابی از فایل JSON
+          <input type="file" id="importJsonInput" accept=".json" style="display:none;">
+        </label>
+        <button class="btn btn-outline btn-sm" onclick="window.print()">چاپ گزارش جامع</button>
+        <button class="btn btn-danger btn-sm" id="btnResetDemoData">بازنشانی داده‌های آزمایشی</button>
+      </div>
+    `;
+
+    backupCard.querySelector('#btnExportJson').onclick = () => {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'f2-connect-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('فایل پشتیبان JSON دانلود شد.', 'success');
+    };
+
+    backupCard.querySelector('#importJsonInput').onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !parsed.schoolInfo || !Array.isArray(parsed.students)) {
+            throw new Error('ساختار فایل نامعتبر است');
+          }
+          appState = parsed;
+          await persistChanges('بازیابی اطلاعات از فایل JSON');
+          showToast('اطلاعات با موفقیت بازیابی شد.', 'success');
+          navigateTo('management');
+        } catch (err) {
+          showToast('فایل JSON انتخاب‌شده معتبر نیست.', 'danger');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    backupCard.querySelector('#btnResetDemoData').onclick = () => {
+      askConfirmation('بازنشانی اطلاعات آزمایشی', 'تمام تغییرات محلی حذف و داده‌های اولیه بازگردانی شوند؟', async () => {
+        appState = getDefaultSeedData();
+        await persistChanges('بازنشانی کامل به داده‌های اولیه');
+        showToast('سامانه به وضعیت اولیه بازنشانی شد.', 'info');
+        navigateTo('management');
+      });
+    };
+    container.appendChild(backupCard);
+
+    // ثبت دانش‌آموز جدید
+    const studentCard = document.createElement('div');
+    studentCard.className = 'card';
+    studentCard.innerHTML = `
+      <div class="card-title"><span>مدیریت دانش‌آموزان مدرسه</span></div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <input type="text" id="newStName" class="form-control" placeholder="نام و نام خانوادگی دانش‌آموز">
+        <select id="newStClass" class="form-control">
+          ${appState.schoolInfo.classes.map(c => `<option value="${c}">${c}</option>`).join('')}
+        </select>
+      </div>
+      <button class="btn btn-success btn-sm" id="btnAddStudent">+ افزودن دانش‌آموز</button>
+      <div class="table-wrap" style="margin-top:12px;">
+        <table>
+          <thead><tr><th>کد</th><th>نام دانش‌آموز</th><th>کلاس</th><th>درصد حضور</th><th>معدل</th></tr></thead>
+          <tbody>
+            ${appState.students.map(s => `
+              <tr>
+                <td>${s.id}</td>
+                <td><strong>${s.name}</strong></td>
+                <td>${s.className}</td>
+                <td>${Calculations.attendancePercent(s)}</td>
+                <td>${Calculations.weightedAverage(s.id)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    studentCard.querySelector('#btnAddStudent').onclick = async () => {
+      const name = studentCard.querySelector('#newStName').value.trim();
+      const className = studentCard.querySelector('#newStClass').value;
+      if (name.length < 3) {
+        showToast('نام دانش‌آموز باید حداقل ۳ حرف باشد.', 'danger');
+        return;
+      }
+      appState.students.push({
+        id: 'ST-' + (100 + appState.students.length + 1),
+        name,
+        grade: className.split(' ')[0],
+        className,
+        parentName: 'ثبت‌شده توسط مدیر',
+        totalSessions: 48,
+        presentSessions: 48
+      });
+      await persistChanges('افزودن دانش‌آموز جدید: ' + name);
+      showToast('دانش‌آموز به فهرست مدرسه اضافه شد.', 'success');
+      navigateTo('management');
+    };
+    container.appendChild(studentCard);
+
+    // سابقه تغییرات مهم (Audit Log)
+    const logCard = document.createElement('div');
+    logCard.className = 'card';
+    logCard.innerHTML = `
+      <div class="card-title"><span>سابقه تغییرات مهم سامانه (Audit Log)</span></div>
+      <ul style="list-style:none; font-size:12px;">
+        ${appState.auditLogs.slice(0, 8).map(l => `<li style="padding:6px 0; border-bottom:1px solid var(--border-color);"><strong>${l.time}:</strong> ${l.action}</li>`).join('')}
+      </ul>
+    `;
+    container.appendChild(logCard);
+  }
+
+  /* ==========================================================================
+     صفحه ۱۳: پروفایل و تنظیمات + Onboarding و ثبت‌نام اولیه
+     ========================================================================== */
+  function renderProfilePage(container) {
+    const header = document.createElement('div');
+    header.className = 'page-header';
+    header.innerHTML = '<h1 class="page-title">پروفایل کاربری و تنظیمات سامانه</h1>';
+    container.appendChild(header);
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-title"><span>مشخصات حساب کاربری</span><span class="pill pill-success">تأییدشده توسط مدرسه</span></div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="profName">نام و نام خانوادگی</label>
+          <input type="text" id="profName" class="form-control" value="${userProfile.fullName}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profPhone">شماره همراه</label>
+          <input type="tel" id="profPhone" class="form-control" value="${userProfile.phone}">
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+        <button class="btn btn-primary" id="btnSaveProf">ذخیره تغییرات پروفایل</button>
+        <button class="btn btn-outline" id="btnOpenOnboardingFromProf">نمایش راهنمای ورود اولیه (Onboarding)</button>
+      </div>
+    `;
+
+    card.querySelector('#btnSaveProf').onclick = () => {
+      const name = card.querySelector('#profName').value.trim();
+      const phone = card.querySelector('#profPhone').value.trim();
+      if (name.length < 3 || name.length > 60) {
+        showToast('لطفاً نام و نام خانوادگی را وارد کنید (۳ تا ۶۰ نویسه).', 'danger');
+        return;
+      }
+      if (!/^09\d{9}$/.test(phone)) {
+        showToast('شماره همراه واردشده معتبر نیست.', 'danger');
+        return;
+      }
+      userProfile.fullName = name;
+      userProfile.phone = phone;
+      localStorage.setItem(LS_USER_KEY, JSON.stringify(userProfile));
+      showToast('اطلاعات پروفایل ذخیره شد.', 'success');
+    };
+    card.querySelector('#btnOpenOnboardingFromProf').onclick = openOnboardingModal;
+    container.appendChild(card);
+  }
+
+  // فرم ثبت‌نام و Onboarding با تمام اعتبارسنجی‌ها و پیام‌های خطای اختصاصی
+  function openOnboardingModal() {
+    openModal('ثبت‌نام و اتصال به سامانه فرزانگان ۲ (F2 Connect)', (mBody) => {
+      mBody.innerHTML = `
+        <div style="background:var(--feat-apt-bg); color:var(--feat-apt-fg); padding:12px; border-radius:12px; margin-bottom:14px; font-size:12px;">
+          <strong>راهنمای شروع سریع:</strong> کد مدرسه فرزانگان ۲ در این پیش‌نمایش <code>F2-1405</code> است. پس از تکمیل اطلاعات، حساب شما برای تأیید مدرسه ثبت می‌شود.
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="obName">نام و نام خانوادگی *</label>
+          <input type="text" id="obName" class="form-control" placeholder="حداقل ۳ حرف">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="obPhone">شماره تلفن همراه (۱۱ رقمی) *</label>
+          <input type="tel" id="obPhone" class="form-control" placeholder="09123456789">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="obRole">نقش کاربر *</label>
+            <select id="obRole" class="form-control">
+              <option value="">-- انتخاب نقش --</option>
+              <option value="parent">والدین / سرپرست</option>
+              <option value="student">دانش‌آموز</option>
+              <option value="teacher">معلم و دبیر</option>
+              <option value="deputy">معاون مدرسه</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="obSchoolCode">کد مدرسه یا کد دعوت *</label>
+            <input type="text" id="obSchoolCode" class="form-control" value="F2-1405">
+          </div>
+        </div>
+        <div class="form-group" id="obExtraGroup">
+          <label class="form-label" for="obStudentCode">کد دانش‌آموز یا کلاس مرتبط</label>
+          <select id="obStudentCode" class="form-control">
+            ${appState.students.map(s => `<option value="${s.id}">${s.name} - ${s.className} (کد: ${s.id})</option>`).join('')}
+          </select>
+        </div>
+        <div id="obErrorBox" class="form-error" style="margin-bottom:10px; font-weight:bold;"></div>
+        <button class="btn btn-primary" style="width:100%;" id="btnSubmitOnboarding">ثبت اطلاعات و ورود به پیش‌نمایش</button>
+      `;
+
+      mBody.querySelector('#btnSubmitOnboarding').onclick = () => {
+        const name = mBody.querySelector('#obName').value.trim();
+        const phone = mBody.querySelector('#obPhone').value.trim();
+        const role = mBody.querySelector('#obRole').value;
+        const code = mBody.querySelector('#obSchoolCode').value.trim();
+        const errBox = mBody.querySelector('#obErrorBox');
+
+        if (name.length < 3 || name.length > 60) {
+          errBox.textContent = 'لطفاً نام و نام خانوادگی را وارد کنید.';
+          return;
+        }
+        if (!/^09\d{9}$/.test(phone)) {
+          errBox.textContent = 'شماره همراه واردشده معتبر نیست.';
+          return;
+        }
+        if (!role) {
+          errBox.textContent = 'لطفاً نقش خود را مشخص کنید.';
+          return;
+        }
+        if (code !== 'F2-1405') {
+          errBox.textContent = 'کد مدرسه یا دعوت معتبر نیست.';
+          return;
+        }
+
+        currentRole = role;
+        document.getElementById('quickRoleSelect').value = role;
+        userProfile = { fullName: name, phone, role, schoolCode: code, approved: true };
+        localStorage.setItem(LS_USER_KEY, JSON.stringify(userProfile));
+        closeModal();
+        showToast('خوش آمدید ' + name + '! دسترسی شما با نقش انتخابی فعال شد.', 'success');
+        navigateTo('dashboard');
+      };
+    });
+  }
+
+  // خروجی CSV سازگار با اکسل (UTF-8 + BOM)
+  function downloadCsv(filename, rows) {
+    const csvContent = '\uFEFF' + rows.map(r => r.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('فایل CSV با پشتیبانی کامل فارسی دانلود شد.', 'success');
+  }
+
+  // راه‌اندازی اولیه برنامه
+  window.addEventListener('DOMContentLoaded', async () => {
+    await StorageManager.init();
+    const saved = await StorageManager.loadState();
+    if (saved && saved.schoolInfo) {
+      appState = saved;
+    } else {
+      appState = getDefaultSeedData();
+      await StorageManager.saveState(appState);
+    }
+
+    try {
+      const savedUser = JSON.parse(localStorage.getItem(LS_USER_KEY));
+      if (savedUser && savedUser.fullName) {
+        userProfile = savedUser;
+      }
+    } catch (e) {}
+
+    // تغییر نقش سریع در نوار بالای پیش‌نمایش
+    document.getElementById('quickRoleSelect').onchange = (e) => {
+      currentRole = e.target.value;
+      showToast('نقش کاربری تغییر کرد: ' + ROLE_LABELS[currentRole], 'info');
+      navigateTo('dashboard');
+    };
+
+    // تغییر حالت روشن و تاریک
+    document.getElementById('btnThemeToggle').onclick = () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(LS_THEME_KEY, next);
+      showToast(next === 'dark' ? 'حالت تاریک فعال شد.' : 'حالت روشن فعال شد.', 'info');
+    };
+
+    // دکمه اعلان‌ها
+    document.getElementById('btnNotifications').onclick = () => {
+      openModal('اعلان‌ها و یادآوری‌های مدرسه', (mBody) => {
+        appState.notifications.forEach(n => {
+          const div = document.createElement('div');
+          div.style.cssText = 'padding:10px; border-bottom:1px solid var(--border-color);';
+          div.innerHTML = `<div>${n.text}</div><small style="color:var(--text-muted);">${n.time}</small>`;
+          mBody.appendChild(div);
+        });
+        document.getElementById('notifDot').style.display = 'none';
+      });
+    };
+
+    // دکمه جست‌وجوی سریع سراسری
+    document.getElementById('btnQuickSearch').onclick = () => {
+      openModal('جست‌وجوی سریع در سامانه F2 Connect', (mBody) => {
+        mBody.innerHTML = `
+          <input type="text" id="globalSearchInp" class="form-control" placeholder="نام دانش‌آموز، دبیر، تکلیف یا اطلاعیه را بنویسید...">
+          <div id="globalSearchRes" style="margin-top:12px;"></div>
+        `;
+        const inp = mBody.querySelector('#globalSearchInp');
+        const res = mBody.querySelector('#globalSearchRes');
+        inp.oninput = () => {
+          const q = normalizeFa(inp.value);
+          if (q.length < 2) { res.innerHTML = ''; return; }
+          const hits = [];
+          appState.students.forEach(s => { if (normalizeFa(s.name).includes(q)) hits.push('دانش‌آموز: ' + s.name + ' (' + s.className + ')'); });
+          appState.staff.forEach(s => { if (normalizeFa(s.name + s.role).includes(q)) hits.push('کادر مدرسه: ' + s.name + ' - ' + s.role); });
+          appState.homeworks.forEach(h => { if (normalizeFa(h.title).includes(q)) hits.push('تکلیف: ' + h.title); });
+          appState.announcements.forEach(a => { if (normalizeFa(a.title).includes(q)) hits.push('اطلاعیه: ' + a.title); });
+          res.innerHTML = hits.length
+            ? hits.map(h => `<div style="padding:8px; border-bottom:1px solid var(--border-color);">${h}</div>`).join('')
+            : '<p style="color:var(--text-muted);">نتیجه‌ای یافت نشد.</p>';
+        };
+        inp.focus();
+      });
+    };
+
+    document.getElementById('btnOnboardingOpen').onclick = openOnboardingModal;
+    document.getElementById('btnCloseModal').onclick = closeModal;
+    document.getElementById('appModal').onclick = (e) => {
+      if (e.target.id === 'appModal') closeModal();
+    };
+
+    document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+      btn.onclick = () => navigateTo(btn.getAttribute('data-page'));
+    });
+
+    // نمایش وضعیت آنلاین/آفلاین واقعی مرورگر
+    window.addEventListener('online', () => {
+      document.getElementById('offlineIndicator').textContent = 'وضعیت شبکه: آنلاین (ذخیره‌سازی محلی فعال)';
+    });
+    window.addEventListener('offline', () => {
+      document.getElementById('offlineIndicator').textContent = 'حالت آفلاین: مشاهده داده‌های ذخیره‌شده فعال است';
+      showToast('اتصال اینترنت قطع شد. اطلاعات ذخیره‌شده همچنان در دسترس هستند.', 'warning');
+    });
+
+    navigateTo('dashboard');
+  });
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js', {
+      scope: './'
+    })
+    .then(registration => {
+      console.log(
+        'F2 Connect Service Worker registered:',
+        registration.scope
+      );
+    })
+    .catch(error => {
+      console.error(
+        'Service Worker registration failed:',
+        error
+      );
+    });
+  });
+}
+</script>
+
+</body>
+</html>
